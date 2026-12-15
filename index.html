@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Arsip Surat Digital SMAN 1 Nanga Pinoh — Sistem Manajemen Arsip & Folder Offline/Online</title>
+  
+  <!-- PWA Meta & Dynamic Manifest -->
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="description" content="Aplikasi Arsip Surat Digital modern dengan manajemen folder, penyimpanan file offline IndexedDB, dan siap hosting GitHub Pages." />
+  <link id="pwa-manifest" rel="manifest" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#172554',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Sidebar Navigation & Digital Folders -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-brand-950 text-white flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out shadow-xl shrink-0">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-brand-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-brand-500/30">
+            <i data-lucide="archive" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg tracking-tight leading-tight">SMAN 1 NANGA PINOH</h1>
+            <p class="text-xs text-brand-200 flex items-center gap-1.5 mt-0.5">
+              <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <span id="status-text">Mode Offline Siap</span>
+            </p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Primary Action Button -->
+      <div class="p-4">
+        <button onclick="openLetterModal()" class="w-full py-3 px-4 bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-semibold rounded-xl shadow-md shadow-brand-950/50 flex items-center justify-center gap-2 transition-all cursor-pointer">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span>Arsipkan Surat Baru</span>
+        </button>
+      </div>
+
+      <!-- Navigation Menu -->
+      <div class="px-3 space-y-1">
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-brand-300/70 mb-2">Menu Utama</p>
+        <button onclick="selectView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-brand-800/80 text-white">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-brand-300"></i>
+            Dashboard & Semua Surat
+          </span>
+          <span id="badge-all-count" class="text-xs bg-brand-700 text-brand-100 px-2 py-0.5 rounded-full font-semibold">0</span>
+        </button>
+
+        <button onclick="selectView('masuk')" id="nav-masuk" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-brand-100 hover:bg-brand-900/70 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="inbox" class="w-4 h-4 text-emerald-400"></i>
+            Surat Masuk
+          </span>
+          <span id="badge-masuk-count" class="text-xs bg-brand-900 text-brand-200 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="selectView('keluar')" id="nav-keluar" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-brand-100 hover:bg-brand-900/70 transition-colors">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="send" class="w-4 h-4 text-amber-400"></i>
+            Surat Keluar
+          </span>
+          <span id="badge-keluar-count" class="text-xs bg-brand-900 text-brand-200 px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+
+      <!-- Digital Folders Section -->
+      <div class="mt-6 px-3 flex-1 overflow-y-auto">
+        <div class="flex items-center justify-between px-3 mb-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-brand-300/70">Folder Digital</p>
+          <button onclick="openFolderModal()" title="Tambah Folder Baru" class="text-xs bg-brand-800 hover:bg-brand-700 text-brand-100 px-2 py-1 rounded-lg flex items-center gap-1 transition-colors">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+            <span>Baru</span>
+          </button>
+        </div>
+        <div id="folder-list" class="space-y-1 pb-4">
+          <!-- Folders rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Sidebar Footer: Storage & Tools -->
+      <div class="p-4 border-t border-brand-800/80 bg-brand-950/90 space-y-2.5">
+        <div class="bg-brand-900/60 rounded-xl p-3 border border-brand-800/60">
+          <div class="flex items-center justify-between text-xs text-brand-200 mb-1">
+            <span class="flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Penyimpanan Lokal</span>
+            <span id="storage-usage-text" class="font-semibold text-white">0 KB</span>
+          </div>
+          <p class="text-[11px] text-brand-300/80">IndexedDB Offline Storage aktif</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openBackupModal()" class="py-2 px-2.5 bg-brand-900 hover:bg-brand-800 text-brand-100 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 border border-brand-800 transition-colors">
+            <i data-lucide="database-backup" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Backup/Restore</span>
+          </button>
+          <button onclick="openGuideModal()" class="py-2 px-2.5 bg-brand-900 hover:bg-brand-800 text-brand-100 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 border border-brand-800 transition-colors">
+            <i data-lucide="help-circle" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Panduan & PWA</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col min-w-0">
+      
+      <!-- Top Header Bar -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="current-view-title" class="text-xl font-bold text-slate-900">Dashboard Arsip Surat</h2>
+              <span id="active-folder-pill" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800"></span>
+            </div>
+            <p id="current-view-subtitle" class="text-xs sm:text-sm text-slate-500">Kelola dokumen surat masuk, surat keluar, dan lampiran digital secara terstruktur.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="install-pwa-btn" onclick="triggerInstallPWA()" class="hidden py-2 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-sm items-center gap-1.5 transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Install Aplikasi</span>
+          </button>
+          <button onclick="exportToCSV()" class="py-2 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium rounded-xl flex items-center gap-1.5 transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+            <span class="hidden sm:inline">Export Excel/CSV</span>
+            <span class="sm:hidden">CSV</span>
+          </button>
+          <button onclick="openGuideModal()" class="py-2 px-3.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs sm:text-sm font-medium rounded-xl flex items-center gap-1.5 transition-colors">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Offline & GitHub Pages</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Container -->
+      <div class="p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- Statistics Cards -->
+        <section id="stats-section" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Total Surat -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Arsip Surat</p>
+              <h3 id="stat-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</h3>
+              <p class="text-xs text-slate-500 mt-1">Tersimpan di database lokal</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
+              <i data-lucide="files" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <!-- Surat Masuk -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Surat Masuk</p>
+              <h3 id="stat-masuk" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</h3>
+              <p class="text-xs text-slate-500 mt-1">Dokumen diterima instansi</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <!-- Surat Keluar -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Surat Keluar</p>
+              <h3 id="stat-keluar" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</h3>
+              <p class="text-xs text-slate-500 mt-1">Dokumen diterbitkan keluar</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="send" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <!-- Surat Bulan Ini -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Arsip Bulan Ini</p>
+              <h3 id="stat-bulan-ini" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1">0</h3>
+              <p id="stat-bulan-label" class="text-xs text-slate-500 mt-1">Periode berjalan</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="calendar-check" class="w-6 h-6"></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category Distribution Bar (Dashboard Overview) -->
+        <section id="category-summary-card" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-600"></i>
+              Distribusi Arsip Berdasarkan Folder Digital
+            </h3>
+            <span class="text-xs text-slate-400">Klik folder untuk memfilter daftar surat</span>
+          </div>
+          <div id="category-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- Search & Advanced Filter Toolbar -->
+        <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <!-- Real-time Search -->
+            <div class="md:col-span-5 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="search-input" oninput="applyFilters()" placeholder="Cari nomor surat, perihal, pengirim/penerima..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all" />
+            </div>
+
+            <!-- Filter Jenis Surat -->
+            <div class="md:col-span-2">
+              <select id="filter-type" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                <option value="ALL">Semua Jenis</option>
+                <option value="MASUK">Surat Masuk</option>
+                <option value="KELUAR">Surat Keluar</option>
+              </select>
+            </div>
+
+            <!-- Filter Folder -->
+            <div class="md:col-span-2">
+              <select id="filter-folder" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                <option value="ALL">Semua Folder</option>
+              </select>
+            </div>
+
+            <!-- Reset Filter Button -->
+            <div class="md:col-span-3 flex items-center gap-2">
+              <button onclick="toggleDateRangeFilter()" class="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="calendar-range" class="w-4 h-4 text-slate-500"></i>
+                <span>Tanggal</span>
+              </button>
+              <button onclick="resetFilters()" class="py-2.5 px-3 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-1 transition-colors" title="Reset Semua Filter">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Date Range Filter -->
+          <div id="date-range-panel" class="hidden pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Dari Tanggal Surat</label>
+              <input type="date" id="filter-date-start" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Sampai Tanggal Surat</label>
+              <input type="date" id="filter-date-end" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div class="text-xs text-slate-500 pb-2">
+              Menyaring berdasarkan kolom <strong>Tanggal Surat</strong>.
+            </div>
+          </div>
+        </section>
+
+        <!-- Letters Table / List Section -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-slate-800">Daftar Dokumen Arsip</h3>
+              <span id="filtered-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">0 dokumen</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <span>Urutkan:</span>
+              <select id="sort-order" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700 font-medium focus:outline-none">
+                <option value="newest">Terbaru Ditambahkan</option>
+                <option value="date-desc">Tanggal Surat (Terbaru)</option>
+                <option value="date-asc">Tanggal Surat (Terlama)</option>
+                <option value="number-asc">Nomor Surat (A-Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Responsive Table Wrapper -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Jenis & No. Surat</th>
+                  <th class="py-3.5 px-4">Tanggal</th>
+                  <th class="py-3.5 px-4">Perihal & Keterangan</th>
+                  <th class="py-3.5 px-4">Pengirim / Penerima</th>
+                  <th class="py-3.5 px-4">Folder</th>
+                  <th class="py-3.5 px-4">Lampiran</th>
+                  <th class="py-3.5 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="letters-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Rows populated via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="hidden py-16 px-4 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="folder-open" class="w-8 h-8"></i>
+            </div>
+            <h4 class="text-base font-bold text-slate-800">Tidak ada arsip surat ditemukan</h4>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">Belum ada surat pada folder/filter ini, atau kata kunci pencarian tidak cocok.</p>
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <button onclick="openLetterModal()" class="py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl inline-flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Surat Baru
+              </button>
+              <button onclick="resetFilters()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">
+                Reset Filter
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TAMBAH / EDIT SURAT                                          -->
+  <!-- ===================================================================== -->
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-auto border border-slate-200">
+      <div class="px-6 py-4 bg-brand-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="file-plus-2" class="w-5 h-5 text-brand-300"></i>
+          <h3 id="letter-modal-title" class="font-bold text-lg">Arsipkan Surat Baru</h3>
+        </div>
+        <button onclick="closeLetterModal()" class="p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="letter-form" onsubmit="saveLetter(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="letter-id" />
+
+        <!-- Jenis Surat Radio Cards -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Jenis Surat *</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="letterType" value="MASUK" checked onchange="updateFormLabels()" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 flex items-center gap-2.5 transition-all">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="inbox" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-slate-800">Surat Masuk</p>
+                  <p class="text-[11px] text-slate-500">Diterima dari pihak luar</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="letterType" value="KELUAR" onchange="updateFormLabels()" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50/70 flex items-center gap-2.5 transition-all">
+                <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-slate-800">Surat Keluar</p>
+                  <p class="text-[11px] text-slate-500">Dikirim ke pihak luar</p>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat *</label>
+            <input type="text" id="letter-number" required placeholder="Contoh: 005/UND-PEM/XII/2026" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Folder Penyimpanan *</label>
+            <select id="letter-folder" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Tertulis di Surat *</label>
+            <input type="date" id="letter-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+          </div>
+
+          <div>
+            <label id="label-received-date" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Diterima *</label>
+            <input type="date" id="letter-processed-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label id="label-party" class="block text-xs font-semibold text-slate-700 mb-1">Instansi / Pengirim Surat *</label>
+          <input type="text" id="letter-party" required placeholder="Nama instansi, perusahaan, atau perorangan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Perihal / Judul Surat *</label>
+          <input type="text" id="letter-subject" required placeholder="Ringkasan pokok isi surat" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Disposisi (Opsional)</label>
+          <textarea id="letter-notes" rows="2" placeholder="Catatan tambahan, lokasi rak fisik, atau instruksi disposisi..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"></textarea>
+        </div>
+
+        <!-- File Upload Area -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Lampiran File Digital (PDF, Gambar JPG/PNG, Word/Dokumen)</label>
+          <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 bg-slate-50/70 transition-colors">
+            <input type="file" id="letter-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx" onchange="handleFileSelect(event)" class="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-700 cursor-pointer" />
+            <div id="file-preview-info" class="mt-2 text-xs text-slate-500 flex items-center justify-between">
+              <span>Disimpan langsung di IndexedDB browser Anda (aman & offline).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeLetterModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">
+            Batal
+          </button>
+          <button type="submit" class="py-2.5 px-6 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-md flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Arsip Surat</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: MANAJEMEN FOLDER (TAMBAH / RENAME)                           -->
+  <!-- ===================================================================== -->
+  <div id="folder-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-brand-950 text-white flex items-center justify-between">
+        <h3 id="folder-modal-title" class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="folder-plus" class="w-5 h-5 text-brand-300"></i>
+          <span>Buat Folder Digital Baru</span>
+        </h3>
+        <button onclick="closeFolderModal()" class="p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveFolder(event)" class="p-6 space-y-4">
+        <input type="hidden" id="folder-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Folder *</label>
+          <input type="text" id="folder-name" required placeholder="Misal: Kepegawaian, Kontrak Kerja, Pajak..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Warna Label Folder</label>
+          <div class="grid grid-cols-6 gap-2" id="folder-color-picker">
+            <!-- Color options injected via JS -->
+          </div>
+          <input type="hidden" id="folder-color" value="blue" />
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeFolderModal()" class="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">Batal</button>
+          <button type="submit" class="py-2 px-5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl">Simpan Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: PREVIEW LAMPIRAN & DETAIL SURAT                              -->
+  <!-- ===================================================================== -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="preview-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-600">SURAT</span>
+            <h3 id="preview-title" class="font-bold text-sm sm:text-base truncate">Detail Dokumen</h3>
+          </div>
+          <p id="preview-subtitle" class="text-xs text-slate-400 truncate mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="preview-download-btn" class="hidden py-2 px-3.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Unduh File</span>
+          </button>
+          <button onclick="closePreviewModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Detail Metadata Strip -->
+      <div id="preview-meta" class="bg-slate-50 border-b border-slate-200 px-5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs shrink-0">
+        <!-- Filled dynamically -->
+      </div>
+
+      <!-- Attachment Viewer Canvas -->
+      <div id="preview-body" class="flex-1 bg-slate-200/70 overflow-auto flex items-center justify-center p-4">
+        <!-- PDF iframe / Image / Fallback -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: BACKUP & RESTORE DATABASE (.JSON)                            -->
+  <!-- ===================================================================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-auto">
+      <div class="px-6 py-4 bg-brand-950 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="database-backup" class="w-5 h-5 text-cyan-400"></i>
+          <span>Backup & Restore Database Arsip</span>
+        </h3>
+        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 space-y-1">
+          <p class="font-bold flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i> Penyimpanan 100% Lokal & Privat</p>
+          <p>Semua surat, folder, dan file lampiran tersimpan di perangkat Anda. Lakukan backup berkala ke file <strong>.JSON</strong> agar data aman atau bisa dipindahkan ke komputer lain.</p>
+        </div>
+
+        <!-- Export Backup -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <h4 class="font-bold text-sm text-slate-800">1. Export / Unduh Backup Lengkap (.JSON)</h4>
+          <p class="text-xs text-slate-500">Mengunduh seluruh folder, metadata surat, beserta semua file lampiran PDF/Gambar ke dalam satu file arsip.</p>
+          <button onclick="exportDatabaseJSON()" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+            <span>Download File Backup (.JSON)</span>
+          </button>
+        </div>
+
+        <!-- Import Backup -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <h4 class="font-bold text-sm text-slate-800">2. Restore / Pulihkan dari File Backup</h4>
+          <p class="text-xs text-slate-500">Pilih file <code>.json</code> hasil backup sebelumnya untuk memulihkan atau menggabungkan data arsip.</p>
+          <input type="file" id="restore-file-input" accept=".json" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer" />
+          <button onclick="importDatabaseJSON()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>Pulihkan Data dari File JSON</span>
+          </button>
+        </div>
+
+        <!-- Reset Demo Data -->
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-400">Hapus contoh data awal / kosongkan arsip:</span>
+          <button onclick="confirmClearAllData()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline">
+            Hapus Semua Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: PANDUAN OFFLINE (PWA/INSTALLER) & DEPLOY GITHUB PAGES        -->
+  <!-- ===================================================================== -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-auto">
+      <div class="px-6 py-4 bg-brand-950 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="book-open-check" class="w-5 h-5 text-amber-400"></i>
+          <span>Panduan Aplikasi Offline & Hosting Online GitHub Pages</span>
+        </h3>
+        <button onclick="closeGuideModal()" class="p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto text-sm text-slate-700">
+        
+        <!-- Section 1: Offline Desktop/Mobile App -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-brand-900 flex items-center gap-2">
+              <i data-lucide="laptop" class="w-4 h-4 text-brand-600"></i>
+              1. Menjalankan Secara Offline & Install di Komputer/HP
+            </h4>
+            <button onclick="downloadStandaloneHTML()" class="py-1.5 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Simpan File .HTML
+            </button>
+          </div>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
+            <li><strong>Cara Langsung (Portabel):</strong> Simpan halaman ini sebagai file <code>index.html</code> (klik tombol <em>Simpan File .HTML</em> di atas atau tekan <kbd class="px-1.5 py-0.5 bg-white border rounded">Ctrl+S</kbd>). Klik ganda file tersebut kapan saja tanpa koneksi internet—semua data dan file lampiran tetap tersimpan aman di browser.</li>
+            <li><strong>Install Sebagai Aplikasi Desktop (PWA):</strong> Jika dibuka melalui Chrome/Edge (via localhost atau GitHub Pages), klik ikon <strong>Install App</strong> di ujung kanan kolom alamat browser (atau menu <em>Titik Tiga &rarr; Simpan dan bagikan &rarr; Instal halaman sebagai aplikasi</em>) untuk membuat ikon pintasan di Desktop/Start Menu layaknya aplikasi native!</li>
+          </ul>
+        </div>
+
+        <!-- Section 2: GitHub Pages -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <h4 class="font-bold text-brand-900 flex items-center gap-2">
+            <i data-lucide="github" class="w-4 h-4 text-slate-900"></i>
+            2. Cara Menghosting Online Gratis di GitHub Pages
+          </h4>
+          <p class="text-xs text-slate-600">Karena aplikasi ini dibangun dalam arsitektur <strong>Single-File Tanpa Backend</strong>, Anda dapat menghostingnya secara gratis dan permanen di GitHub:</p>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
+            <li>Unduh/simpan kode aplikasi ini dengan nama file wajib: <strong><code>index.html</code></strong>.</li>
+            <li>Buat akun di <a href="https://github.com" target="_blank" class="text-brand-600 font-semibold underline">github.com</a> dan klik tombol <strong>New Repository</strong> (misalnya beri nama <code>arsip-surat-digital</code>, pilih <em>Public</em>).</li>
+            <li>Klik <strong>uploading an existing file</strong>, unggah file <code>index.html</code> Anda, lalu klik <strong>Commit changes</strong>.</li>
+            <li>Buka tab <strong>Settings</strong> pada repositori tersebut &rarr; pilih menu <strong>Pages</strong> di sidebar kiri.</li>
+            <li>Pada bagian <em>Build and deployment &rarr; Branch</em>, pilih <strong><code>main</code></strong> dan folder <strong><code>/(root)</code></strong>, lalu klik <strong>Save</strong>.</li>
+            <li>Tunggu 1–2 menit, tautan online aplikasi Anda (contoh: <code>https://username.github.io/arsip-surat-digital/</code>) akan aktif dan bisa diinstal sebagai PWA!</li>
+          </ol>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONFIRMATION MODAL (Pengganti confirm() bawaan browser)               -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="font-bold text-base text-slate-900">Konfirmasi Hapus</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed">Apakah Anda yakin?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">Batal</button>
+        <button id="confirm-ok-btn" class="py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & INDEXEDDB ENGINE                       -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. PWA Manifest & Service Worker Setup (untuk instalasi offline)
+    // -----------------------------------------------------------------------
+    (function setupPWA() {
+      try {
+        const manifest = {
+          name: "E-Arsip Surat Digital",
+          short_name: "E-Arsip",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#f1f5f9",
+          theme_color: "#1e3a8a",
+          icons: [
+            {
+              src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e3a8a'/><path d='M25 35h50v40a6 6 0 0 1-6 6H31a6 6 0 0 1-6-6V35zm-4-10h58v8H21v-8zm21 22h16v6H42v-6z' fill='white'/></svg>",
+              sizes: "192x192",
+              type: "image/svg+xml"
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+      } catch (e) {
+        console.warn('PWA manifest init skipped:', e);
+      }
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('install-pwa-btn');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      }
+    });
+
+    async function triggerInstallPWA() {
+      if (!deferredPrompt) {
+        openGuideModal();
+        return;
+      }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('Aplikasi E-Arsip berhasil diinstal!', 'success');
+      }
+      deferredPrompt = null;
+      document.getElementById('install-pwa-btn').classList.add('hidden');
+    }
+
+    // Online/Offline Status Indicator
+    function updateNetworkStatus() {
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      if (navigator.onLine) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        text.textContent = 'Online & Offline Siap';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+        text.textContent = 'Mode Offline Aktif';
+      }
+    }
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+
+    // -----------------------------------------------------------------------
+    // 2. IndexedDB Database Wrapper (Kapasitas Besar untuk File Lampiran)
+    // -----------------------------------------------------------------------
+    const DB_NAME = 'EArsipSuratDigitalDB';
+    const DB_VERSION = 1;
+    let db = null;
+
+    const FOLDER_COLORS = {
+      blue:   { label: 'Biru',   bg: 'bg-blue-500',   pill: 'bg-blue-50 text-blue-700 border-blue-200',     bar: 'bg-blue-600' },
+      emerald:{ label: 'Hijau',  bg: 'bg-emerald-500',pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-600' },
+      amber:  { label: 'Kuning', bg: 'bg-amber-500',  pill: 'bg-amber-50 text-amber-700 border-amber-200',   bar: 'bg-amber-500' },
+      purple: { label: 'Ungu',   bg: 'bg-purple-500', pill: 'bg-purple-50 text-purple-700 border-purple-200', bar: 'bg-purple-600' },
+      rose:   { label: 'Merah',  bg: 'bg-rose-500',   pill: 'bg-rose-50 text-rose-700 border-rose-200',     bar: 'bg-rose-600' },
+      cyan:   { label: 'Cyan',   bg: 'bg-cyan-500',   pill: 'bg-cyan-50 text-cyan-700 border-cyan-200',     bar: 'bg-cyan-600' }
+    };
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains('folders')) {
+            database.createObjectStore('folders', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('letters')) {
+            const store = database.createObjectStore('letters', { keyPath: 'id' });
+            store.createIndex('folderId', 'folderId', { unique: false });
+            store.createIndex('type', 'type', { unique: false });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          db = event.target.result;
+          resolve(db);
+        };
+
+        request.onerror = (event) => {
+          reject(event.target.error);
+        };
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.put(item);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(storeName, id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbClear(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Application State & Seed Data (Contoh Data Awal)
+    // -----------------------------------------------------------------------
+    let folders = [];
+    let letters = [];
+    let activeView = 'dashboard'; // 'dashboard' | 'masuk' | 'keluar'
+    let activeFolderId = 'ALL';
+    let currentPreviewUrl = null;
+    let pendingAttachment = null; // { name, type, size, dataUrl }
+
+    async function seedInitialDataIfEmpty() {
+      const existingFolders = await dbGetAll('folders');
+      const seededFlag = localStorage.getItem('earsip_seeded_v1');
+
+      if (existingFolders.length === 0 && !seededFlag) {
+        const defaultFolders = [
+          { id: 'fld-umum',      name: 'Umum & Administrasi', color: 'blue' },
+          { id: 'fld-keuangan',  name: 'Keuangan & Anggaran', color: 'emerald' },
+          { id: 'fld-undangan',  name: 'Undangan & Rapat',    color: 'amber' },
+          { id: 'fld-sk',        name: 'SK & Keputusan',      color: 'purple' },
+          { id: 'fld-rahasia',   name: 'Dokumen Rahasia',     color: 'rose' }
+        ];
+
+        for (const f of defaultFolders) {
+          await dbPut('folders', f);
+        }
+
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+
+        const sampleAttachmentSvg = `data:image/svg+xml;utf8,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1050" viewBox="0 0 800 1050">
+            <rect width="800" height="1050" fill="#ffffff"/>
+            <rect x="40" y="40" width="720" height="970" fill="none" stroke="#1e3a8a" stroke-width="3"/>
+            <text x="400" y="110" font-family="Arial" font-size="24" font-weight="bold" fill="#1e3a8a" text-anchor="middle">CONTOH DOKUMEN ARSIP DIGITAL</text>
+            <line x1="80" y1="135" x2="720" y2="135" stroke="#1e3a8a" stroke-width="2"/>
+            <text x="80" y="190" font-family="Arial" font-size="16" fill="#334155">Nomor : 001/UND-RAK/XII/${yyyy}</text>
+            <text x="80" y="220" font-family="Arial" font-size="16" fill="#334155">Perihal : Undangan Rapat Koordinasi Digitalisasi Arsip</text>
+            <text x="80" y="280" font-family="Arial" font-size="15" fill="#475569">Dengan hormat,</text>
+            <text x="80" y="315" font-family="Arial" font-size="15" fill="#475569">Ini adalah pratinjau lampiran contoh yang tersimpan di IndexedDB.</text>
+            <text x="80" y="345" font-family="Arial" font-size="15" fill="#475569">Anda dapat mengunggah file PDF, JPG, PNG, atau dokumen asli Anda.</text>
+            <rect x="520" y="780" width="180" height="80" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="610" y="825" font-family="Arial" font-size="14" font-weight="bold" fill="#1d4ed8" text-anchor="middle">TERVERIFIKASI DIGITAL</text>
+          </svg>`
+        )}`;
+
+        const sampleLetters = [
+          {
+            id: 'srt-demo-1',
+            type: 'MASUK',
+            number: `001/UND-RAK/${mm}/${yyyy}`,
+            letterDate: `${yyyy}-${mm}-05`,
+            processedDate: `${yyyy}-${mm}-06`,
+            party: 'Dinas Komunikasi dan Informatika',
+            subject: 'Undangan Rapat Koordinasi Penerapan Arsip Digital',
+            folderId: 'fld-undangan',
+            notes: 'Disposisi ke Sekretaris untuk dihadiri tepat waktu.',
+            attachment: {
+              name: 'Contoh_Surat_Undangan.svg',
+              type: 'image/svg+xml',
+              size: 1420,
+              dataUrl: sampleAttachmentSvg
+            },
+            createdAt: Date.now() - 300000
+          },
+          {
+            id: 'srt-demo-2',
+            type: 'KELUAR',
+            number: `014/SK-KEU/${mm}/${yyyy}`,
+            letterDate: `${yyyy}-${mm}-10`,
+            processedDate: `${yyyy}-${mm}-10`,
+            party: 'Badan Pengelola Keuangan Daerah',
+            subject: 'Laporan Realisasi Anggaran Operasional Triwulan Berjalan',
+            folderId: 'fld-keuangan',
+            notes: 'Sudah ditandatangani pimpinan dan dikirim via kurir.',
+            attachment: null,
+            createdAt: Date.now() - 200000
+          },
+          {
+            id: 'srt-demo-3',
+            type: 'MASUK',
+            number: `800/129/BKD/${yyyy}`,
+            letterDate: `${yyyy}-${mm}-12`,
+            processedDate: `${yyyy}-${mm}-13`,
+            party: 'Badan Kepegawaian Daerah',
+            subject: 'Surat Keputusan Penetapan Tim Pengelola Dokumen Elektronik',
+            folderId: 'fld-sk',
+            notes: 'Simpan di lemari arsip utama rak B2.',
+            attachment: null,
+            createdAt: Date.now() - 100000
+          }
+        ];
+
+        for (const l of sampleLetters) {
+          await dbPut('letters', l);
+        }
+
+        localStorage.setItem('earsip_seeded_v1', 'true');
+      }
+    }
+
+    async function loadAllData() {
+      folders = await dbGetAll('folders');
+      letters = await dbGetAll('letters');
+      renderSidebarFolders();
+      populateFolderDropdowns();
+      updateDashboardStats();
+      applyFilters();
+      calculateStorageUsage();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. UI Rendering: Folders, Stats & Table
+    // -----------------------------------------------------------------------
+    function renderSidebarFolders() {
+      const container = document.getElementById('folder-list');
+      container.innerHTML = '';
+
+      // "Semua Folder" option
+      const isAllActive = activeFolderId === 'ALL';
+      const allBtn = document.createElement('div');
+      allBtn.className = `group flex items-center justify-between px-3 py-2 rounded-xl text-sm cursor-pointer transition-colors ${
+        isAllActive ? 'bg-brand-800 text-white font-semibold' : 'text-brand-100 hover:bg-brand-900/70'
+      }`;
+      allBtn.onclick = () => selectFolder('ALL');
+      allBtn.innerHTML = `
+        <span class="flex items-center gap-2.5 truncate">
+          <i data-lucide="layers" class="w-4 h-4 text-brand-300 shrink-0"></i>
+          <span class="truncate">Semua Folder</span>
+        </span>
+        <span class="text-xs px-2 py-0.5 rounded-full ${isAllActive ? 'bg-brand-700 text-white' : 'bg-brand-900 text-brand-300'}">${letters.length}</span>
+      `;
+      container.appendChild(allBtn);
+
+      folders.forEach(folder => {
+        const count = letters.filter(l => l.folderId === folder.id).length;
+        const isActive = activeFolderId === folder.id;
+        const colorObj = FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue;
+
+        const row = document.createElement('div');
+        row.className = `group flex items-center justify-between px-3 py-2 rounded-xl text-sm cursor-pointer transition-colors ${
+          isActive ? 'bg-brand-800 text-white font-semibold' : 'text-brand-100 hover:bg-brand-900/70'
+        }`;
+
+        row.innerHTML = `
+          <div onclick="selectFolder('${folder.id}')" class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-2.5 h-2.5 rounded-full ${colorObj.bg} shrink-0"></span>
+            <span class="truncate">${escapeHtml(folder.name)}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-brand-700 text-white' : 'bg-brand-900 text-brand-300'} group-hover:hidden">${count}</span>
+            <div class="hidden group-hover:flex items-center gap-0.5">
+              <button onclick="event.stopPropagation(); openFolderModal('${folder.id}')" title="Ubah Nama Folder" class="p-1 hover:bg-brand-700 rounded text-brand-200 hover:text-white">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+              </button>
+              <button onclick="event.stopPropagation(); deleteFolder('${folder.id}')" title="Hapus Folder" class="p-1 hover:bg-rose-600 rounded text-brand-200 hover:text-white">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      lucide.createIcons();
+    }
+
+    function populateFolderDropdowns() {
+      const filterSelect = document.getElementById('filter-folder');
+      const formSelect = document.getElementById('letter-folder');
+
+      const prevFilter = filterSelect.value;
+      filterSelect.innerHTML = '<option value="ALL">Semua Folder</option>';
+      formSelect.innerHTML = '';
+
+      if (folders.length === 0) {
+        formSelect.innerHTML = '<option value="">-- Buat Folder Terlebih Dahulu --</option>';
+      }
+
+      folders.forEach(f => {
+        const opt1 = document.createElement('option');
+        opt1.value = f.id;
+        opt1.textContent = f.name;
+        filterSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = f.id;
+        opt2.textContent = f.name;
+        formSelect.appendChild(opt2);
+      });
+
+      if (prevFilter && Array.from(filterSelect.options).some(o => o.value === prevFilter)) {
+        filterSelect.value = prevFilter;
+      }
+    }
+
+    function updateDashboardStats() {
+      const total = letters.length;
+      const masuk = letters.filter(l => l.type === 'MASUK').length;
+      const keluar = letters.filter(l => l.type === 'KELUAR').length;
+
+      const now = new Date();
+      const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const bulanIni = letters.filter(l => (l.letterDate || '').startsWith(currentMonthPrefix)).length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-masuk').textContent = masuk;
+      document.getElementById('stat-keluar').textContent = keluar;
+      document.getElementById('stat-bulan-ini').textContent = bulanIni;
+
+      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      document.getElementById('stat-bulan-label').textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+      document.getElementById('badge-all-count').textContent = total;
+      document.getElementById('badge-masuk-count').textContent = masuk;
+      document.getElementById('badge-keluar-count').textContent = keluar;
+
+      // Render Category Distribution Cards
+      const catContainer = document.getElementById('category-bars');
+      catContainer.innerHTML = '';
+
+      folders.forEach(folder => {
+        const count = letters.filter(l => l.folderId === folder.id).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const colorObj = FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue;
+
+        const card = document.createElement('div');
+        card.onclick = () => selectFolder(folder.id);
+        card.className = 'p-3 rounded-xl border border-slate-200/80 hover:border-brand-400 bg-slate-50/60 hover:bg-white cursor-pointer transition-all';
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-slate-700 truncate pr-2">${escapeHtml(folder.name)}</span>
+            <span class="font-bold text-slate-900 shrink-0">${count} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${colorObj.bar} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        `;
+        catContainer.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filter-type').value;
+      const folderFilter = document.getElementById('filter-folder').value;
+      const dateStart = document.getElementById('filter-date-start').value;
+      const dateEnd = document.getElementById('filter-date-end').value;
+      const sortOrder = document.getElementById('sort-order').value;
+
+      let filtered = letters.filter(item => {
+        // View filter
+        if (activeView === 'masuk' && item.type !== 'MASUK') return false;
+        if (activeView === 'keluar' && item.type !== 'KELUAR') return false;
+
+        // Dropdown type filter
+        if (typeFilter !== 'ALL' && item.type !== typeFilter) return false;
+
+        // Folder filter (sync between sidebar and dropdown)
+        const effectiveFolder = folderFilter !== 'ALL' ? folderFilter : activeFolderId;
+        if (effectiveFolder !== 'ALL' && item.folderId !== effectiveFolder) return false;
+
+        // Date range filter
+        if (dateStart && item.letterDate < dateStart) return false;
+        if (dateEnd && item.letterDate > dateEnd) return false;
+
+        // Keyword search
+        if (query) {
+          const haystack = `${item.number} ${item.subject} ${item.party} ${item.notes || ''}`.toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        if (sortOrder === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
+        if (sortOrder === 'date-desc') return (b.letterDate || '').localeCompare(a.letterDate || '');
+        if (sortOrder === 'date-asc') return (a.letterDate || '').localeCompare(b.letterDate || '');
+        if (sortOrder === 'number-asc') return (a.number || '').localeCompare(b.number || '');
+        return 0;
+      });
+
+      renderLettersTable(filtered);
+    }
+
+    function renderLettersTable(items) {
+      const tbody = document.getElementById('letters-table-body');
+      const emptyState = document.getElementById('empty-state');
+      const countBadge = document.getElementById('filtered-count-badge');
+
+      countBadge.textContent = `${items.length} dokumen`;
+      tbody.innerHTML = '';
+
+      if (items.length === 0) {
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      items.forEach(item => {
+        const folder = folders.find(f => f.id === item.folderId);
+        const folderName = folder ? folder.name : 'Tanpa Folder';
+        const colorObj = folder ? (FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue) : FOLDER_COLORS.blue;
+
+        const isMasuk = item.type === 'MASUK';
+        const typeBadge = isMasuk
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="arrow-down-left" class="w-3 h-3"></i> MASUK</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="arrow-up-right" class="w-3 h-3"></i> KELUAR</span>`;
+
+        const hasAttachment = item.attachment && item.attachment.dataUrl;
+        const attachmentHtml = hasAttachment
+          ? `<button onclick="previewLetter('${item.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition-colors" title="${escapeHtml(item.attachment.name)}">
+               <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
+               <span class="max-w-[110px] truncate">${escapeHtml(item.attachment.name)}</span>
+             </button>`
+          : `<span class="text-xs text-slate-400 italic">Tidak ada file</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/90 transition-colors group';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 align-top">
+            <div class="space-y-1">
+              ${typeBadge}
+              <p class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(item.number)}</p>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+            <p class="text-xs font-semibold text-slate-800">${formatDateID(item.letterDate)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${isMasuk ? 'Diterima' : 'Dikirim'}: ${formatDateID(item.processedDate)}</p>
+          </td>
+          <td class="py-3.5 px-4 align-top max-w-xs">
+            <p class="font-semibold text-slate-800 line-clamp-2">${escapeHtml(item.subject)}</p>
+            ${item.notes ? `<p class="text-xs text-slate-500 line-clamp-1 mt-0.5">${escapeHtml(item.notes)}</p>` : ''}
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <p class="text-xs sm:text-sm font-medium text-slate-700">${escapeHtml(item.party)}</p>
+          </td>
+          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${colorObj.pill}">
+              <span class="w-1.5 h-1.5 rounded-full ${colorObj.bg}"></span>
+              ${escapeHtml(folderName)}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+            ${attachmentHtml}
+          </td>
+          <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1">
+              <button onclick="previewLetter('${item.id}')" title="Lihat Detail & Preview" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+              <button onclick="openLetterModal('${item.id}')" title="Edit Arsip" class="p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteLetter('${item.id}')" title="Hapus Arsip" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. Navigation & View Controls
+    // -----------------------------------------------------------------------
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function selectView(view) {
+      activeView = view;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-800/80', 'text-white');
+        btn.classList.add('text-brand-100');
+      });
+      const activeBtn = document.getElementById(`nav-${view}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-brand-800/80', 'text-white');
+        activeBtn.classList.remove('text-brand-100');
+      }
+
+      const typeSelect = document.getElementById('filter-type');
+      const titleEl = document.getElementById('current-view-title');
+
+      if (view === 'dashboard') {
+        typeSelect.value = 'ALL';
+        titleEl.textContent = 'Dashboard Arsip Surat';
+      } else if (view === 'masuk') {
+        typeSelect.value = 'MASUK';
+        titleEl.textContent = 'Arsip Surat Masuk';
+      } else if (view === 'keluar') {
+        typeSelect.value = 'KELUAR';
+        titleEl.textContent = 'Arsip Surat Keluar';
+      }
+
+      toggleSidebar(false);
+      applyFilters();
+    }
+
+    function selectFolder(folderId) {
+      activeFolderId = folderId;
+      document.getElementById('filter-folder').value = folderId;
+
+      const pill = document.getElementById('active-folder-pill');
+      if (folderId === 'ALL') {
+        pill.classList.add('hidden');
+      } else {
+        const f = folders.find(item => item.id === folderId);
+        if (f) {
+          pill.textContent = `Folder: ${f.name}`;
+          pill.classList.remove('hidden');
+        }
+      }
+
+      renderSidebarFolders();
+      toggleSidebar(false);
+      applyFilters();
+    }
+
+    function toggleDateRangeFilter() {
+      const panel = document.getElementById('date-range-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-type').value = activeView === 'masuk' ? 'MASUK' : (activeView === 'keluar' ? 'KELUAR' : 'ALL');
+      document.getElementById('filter-folder').value = 'ALL';
+      document.getElementById('filter-date-start').value = '';
+      document.getElementById('filter-date-end').value = '';
+      activeFolderId = 'ALL';
+      document.getElementById('active-folder-pill').classList.add('hidden');
+      renderSidebarFolders();
+      applyFilters();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. CRUD Surat (Tambah, Edit, Hapus, Upload File)
+    // -----------------------------------------------------------------------
+    function updateFormLabels() {
+      const type = document.querySelector('input[name="letterType"]:checked').value;
+      const labelDate = document.getElementById('label-received-date');
+      const labelParty = document.getElementById('label-party');
+      if (type === 'MASUK') {
+        labelDate.textContent = 'Tanggal Diterima *';
+        labelParty.textContent = 'Instansi / Pengirim Surat *';
+      } else {
+        labelDate.textContent = 'Tanggal Dikirim *';
+        labelParty.textContent = 'Instansi / Tujuan Penerima *';
+      }
+    }
+
+    function openLetterModal(editId = null) {
+      if (folders.length === 0) {
+        showToast('Buat minimal satu folder digital terlebih dahulu.', 'error');
+        openFolderModal();
+        return;
+      }
+
+      const modal = document.getElementById('letter-modal');
+      const form = document.getElementById('letter-form');
+      form.reset();
+      pendingAttachment = null;
+
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      if (editId) {
+        const item = letters.find(l => l.id === editId);
+        if (!item) return;
+
+        document.getElementById('letter-modal-title').textContent = 'Edit Arsip Surat';
+        document.getElementById('letter-id').value = item.id;
+        document.querySelector(`input[name="letterType"][value="${item.type}"]`).checked = true;
+        document.getElementById('letter-number').value = item.number;
+        document.getElementById('letter-folder').value = item.folderId;
+        document.getElementById('letter-date').value = item.letterDate;
+        document.getElementById('letter-processed-date').value = item.processedDate;
+        document.getElementById('letter-party').value = item.party;
+        document.getElementById('letter-subject').value = item.subject;
+        document.getElementById('letter-notes').value = item.notes || '';
+
+        if (item.attachment) {
+          pendingAttachment = item.attachment;
+          document.getElementById('file-preview-info').innerHTML = `
+            <span class="text-emerald-700 font-medium flex items-center gap-1">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> File terlampir: ${escapeHtml(item.attachment.name)} (${formatBytes(item.attachment.size)})
+            </span>
+            <button type="button" onclick="removePendingAttachment()" class="text-rose-600 hover:underline font-semibold">Hapus file</button>
+          `;
+        } else {
+          document.getElementById('file-preview-info').textContent = 'Belum ada file lampiran. Pilih file di atas untuk mengunggah.';
+        }
+      } else {
+        document.getElementById('letter-modal-title').textContent = 'Arsipkan Surat Baru';
+        document.getElementById('letter-id').value = '';
+        if (activeView === 'keluar') {
+          document.querySelector('input[name="letterType"][value="KELUAR"]').checked = true;
+        } else {
+          document.querySelector('input[name="letterType"][value="MASUK"]').checked = true;
+        }
+        if (activeFolderId !== 'ALL') {
+          document.getElementById('letter-folder').value = activeFolderId;
+        }
+        document.getElementById('letter-date').value = todayStr;
+        document.getElementById('letter-processed-date').value = todayStr;
+        document.getElementById('file-preview-info').textContent = 'Disimpan langsung di IndexedDB browser Anda (aman & offline).';
+      }
+
+      updateFormLabels();
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeLetterModal() {
+      document.getElementById('letter-modal').classList.add('hidden');
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Limit check (e.g., 25MB per file for smooth JSON backup)
+      if (file.size > 25 * 1024 * 1024) {
+        showToast('Ukuran file terlalu besar (maksimal 25 MB per file).', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        pendingAttachment = {
+          name: file.name,
+          type: file.type || 'application/octet-stream',
+          size: file.size,
+          dataUrl: e.target.result
+        };
+        document.getElementById('file-preview-info').innerHTML = `
+          <span class="text-brand-700 font-medium flex items-center gap-1">
+            <i data-lucide="file-check" class="w-3.5 h-3.5"></i> Siap disimpan: ${escapeHtml(file.name)} (${formatBytes(file.size)})
+          </span>
+          <button type="button" onclick="removePendingAttachment()" class="text-rose-600 hover:underline font-semibold">Batal file</button>
+        `;
+        lucide.createIcons();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePendingAttachment() {
+      pendingAttachment = null;
+      document.getElementById('letter-file').value = '';
+      document.getElementById('file-preview-info').textContent = 'Lampiran dihapus. Simpan perubahan untuk memperbarui.';
+    }
+
+    async function saveLetter(event) {
+      event.preventDefault();
+      const id = document.getElementById('letter-id').value || `srt-${Date.now()}`;
+      const existing = letters.find(l => l.id === id);
+
+      const letterObj = {
+        id,
+        type: document.querySelector('input[name="letterType"]:checked').value,
+        number: document.getElementById('letter-number').value.trim(),
+        folderId: document.getElementById('letter-folder').value,
+        letterDate: document.getElementById('letter-date').value,
+        processedDate: document.getElementById('letter-processed-date').value,
+        party: document.getElementById('letter-party').value.trim(),
+        subject: document.getElementById('letter-subject').value.trim(),
+        notes: document.getElementById('letter-notes').value.trim(),
+        attachment: pendingAttachment,
+        createdAt: existing ? existing.createdAt : Date.now(),
+        updatedAt: Date.now()
+      };
+
+      await dbPut('letters', letterObj);
+      closeLetterModal();
+      await loadAllData();
+      showToast(existing ? 'Perubahan arsip surat berhasil disimpan.' : 'Surat baru berhasil diarsipkan ke folder!', 'success');
+    }
+
+    function deleteLetter(id) {
+      const item = letters.find(l => l.id === id);
+      if (!item) return;
+
+      openConfirmModal(
+        'Hapus Arsip Surat',
+        `Yakin ingin menghapus arsip surat nomor "${item.number}" beserta lampirannya? Tindakan ini tidak dapat dibatalkan.`,
+        async () => {
+          await dbDelete('letters', id);
+          await loadAllData();
+          showToast('Arsip surat berhasil dihapus.', 'info');
+        }
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. CRUD Folder Digital
+    // -----------------------------------------------------------------------
+    function renderColorPicker(selectedColor) {
+      const container = document.getElementById('folder-color-picker');
+      container.innerHTML = '';
+      Object.entries(FOLDER_COLORS).forEach(([key, val]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          document.getElementById('folder-color').value = key;
+          renderColorPicker(key);
+        };
+        btn.className = `h-9 rounded-xl ${val.bg} flex items-center justify-center text-white transition-transform ${
+          selectedColor === key ? 'ring-2 ring-offset-2 ring-slate-900 scale-105' : 'opacity-75 hover:opacity-100'
+        }`;
+        btn.innerHTML = selectedColor === key ? '<i data-lucide="check" class="w-4 h-4"></i>' : '';
+        container.appendChild(btn);
+      });
+      lucide.createIcons();
+    }
+
+    function openFolderModal(editId = null) {
+      const modal = document.getElementById('folder-modal');
+      if (editId) {
+        const f = folders.find(item => item.id === editId);
+        if (!f) return;
+        document.getElementById('folder-modal-title').innerHTML = '<i data-lucide="folder-edit" class="w-5 h-5 text-brand-300"></i><span>Ubah Nama Folder</span>';
+        document.getElementById('folder-id').value = f.id;
+        document.getElementById('folder-name').value = f.name;
+        document.getElementById('folder-color').value = f.color || 'blue';
+        renderColorPicker(f.color || 'blue');
+      } else {
+        document.getElementById('folder-modal-title').innerHTML = '<i data-lucide="folder-plus" class="w-5 h-5 text-brand-300"></i><span>Buat Folder Digital Baru</span>';
+        document.getElementById('folder-id').value = '';
+        document.getElementById('folder-name').value = '';
+        document.getElementById('folder-color').value = 'blue';
+        renderColorPicker('blue');
+      }
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeFolderModal() {
+      document.getElementById('folder-modal').classList.add('hidden');
+    }
+
+    async function saveFolder(event) {
+      event.preventDefault();
+      const id = document.getElementById('folder-id').value || `fld-${Date.now()}`;
+      const name = document.getElementById('folder-name').value.trim();
+      const color = document.getElementById('folder-color').value;
+
+      if (!name) return;
+
+      await dbPut('folders', { id, name, color });
+      closeFolderModal();
+      await loadAllData();
+      showToast(`Folder "${name}" berhasil disimpan.`, 'success');
+    }
+
+    function deleteFolder(id) {
+      const folder = folders.find(f => f.id === id);
+      if (!folder) return;
+
+      const countInside = letters.filter(l => l.folderId === id).length;
+      if (countInside > 0) {
+        showToast(`Folder "${folder.name}" masih berisi ${countInside} surat. Pindahkan atau hapus suratnya terlebih dahulu.`, 'error');
+        return;
+      }
+
+      openConfirmModal(
+        'Hapus Folder Digital',
+        `Apakah Anda yakin ingin menghapus folder "${folder.name}"?`,
+        async () => {
+          await dbDelete('folders', id);
+          if (activeFolderId === id) activeFolderId = 'ALL';
+          await loadAllData();
+          showToast('Folder berhasil dihapus.', 'info');
+        }
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. Preview Lampiran (PDF, Gambar, Dokumen) & Unduh
+    // -----------------------------------------------------------------------
+    function previewLetter(id) {
+      const item = letters.find(l => l.id === id);
+      if (!item) return;
+
+      const folder = folders.find(f => f.id === item.folderId);
+      const modal = document.getElementById('preview-modal');
+
+      document.getElementById('preview-badge').textContent = item.type === 'MASUK' ? 'SURAT MASUK' : 'SURAT KELUAR';
+      document.getElementById('preview-badge').className = `text-[11px] font-bold px-2 py-0.5 rounded-md ${
+        item.type === 'MASUK' ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'
+      }`;
+      document.getElementById('preview-title').textContent = `${item.number} — ${item.subject}`;
+      document.getElementById('preview-subtitle').textContent = `${item.type === 'MASUK' ? 'Dari' : 'Kepada'}: ${item.party}`;
+
+      document.getElementById('preview-meta').innerHTML = `
+        <div><span class="text-slate-400 block">Tanggal Surat</span><strong class="text-slate-800">${formatDateID(item.letterDate)}</strong></div>
+        <div><span class="text-slate-400 block">${item.type === 'MASUK' ? 'Tanggal Diterima' : 'Tanggal Dikirim'}</span><strong class="text-slate-800">${formatDateID(item.processedDate)}</strong></div>
+        <div><span class="text-slate-400 block">Folder Arsip</span><strong class="text-brand-700">${escapeHtml(folder ? folder.name : '-')}</strong></div>
+        <div><span class="text-slate-400 block">Keterangan</span><strong class="text-slate-700">${escapeHtml(item.notes || '-')}</strong></div>
+      `;
+
+      const body = document.getElementById('preview-body');
+      const dlBtn = document.getElementById('preview-download-btn');
+
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = null;
+      }
+
+      if (item.attachment && item.attachment.dataUrl) {
+        const { name, type, dataUrl, size } = item.attachment;
+        dlBtn.classList.remove('hidden');
+        dlBtn.classList.add('flex');
+        dlBtn.onclick = () => downloadDataUrl(dataUrl, name);
+
+        if (type.includes('pdf')) {
+          const blob = dataURLToBlob(dataUrl);
+          currentPreviewUrl = URL.createObjectURL(blob);
+          body.innerHTML = `<iframe src="${currentPreviewUrl}" class="w-full h-full rounded-xl bg-white shadow-inner border border-slate-300"></iframe>`;
+        } else if (type.startsWith('image/')) {
+          body.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(name)}" class="max-w-full max-h-full object-contain rounded-xl shadow-lg bg-white p-2" />`;
+        } else {
+          body.innerHTML = `
+            <div class="bg-white p-8 rounded-2xl shadow-md text-center max-w-md space-y-4">
+              <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+                <i data-lucide="file-text" class="w-8 h-8"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-slate-900">${escapeHtml(name)}</h4>
+                <p class="text-xs text-slate-500 mt-1">Ukuran: ${formatBytes(size)} &bull; Tipe: ${escapeHtml(type)}</p>
+              </div>
+              <p class="text-xs text-slate-600">Pratinjau langsung hanya tersedia untuk format PDF dan Gambar. Silakan unduh file untuk membukanya.</p>
+              <button onclick="downloadDataUrl('${dataUrl}', '${escapeHtml(name)}')" class="py-2.5 px-5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Unduh Dokumen Sekarang
+              </button>
+            </div>
+          `;
+        }
+      } else {
+        dlBtn.classList.add('hidden');
+        body.innerHTML = `
+          <div class="bg-white p-8 rounded-2xl shadow-sm text-center max-w-md space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="file-x" class="w-7 h-7"></i>
+            </div>
+            <h4 class="font-bold text-slate-800">Tidak Ada File Lampiran</h4>
+            <p class="text-xs text-slate-500">Arsip surat ini dicatat tanpa unggahan file PDF/Gambar. Anda dapat menambahkan lampiran melalui tombol Edit.</p>
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal').classList.add('hidden');
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = null;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. Backup (.JSON), Restore (.JSON), Export CSV & Standalone HTML
+    // -----------------------------------------------------------------------
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.add('hidden');
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    async function exportDatabaseJSON() {
+      const payload = {
+        app: 'SMAN 1 NANGA PINOH',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        folders,
+        letters
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const dateStamp = new Date().toISOString().split('T')[0];
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_E-Arsip_${dateStamp}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast('File backup database (.JSON) berhasil diunduh!', 'success');
+    }
+
+    async function importDatabaseJSON() {
+      const input = document.getElementById('restore-file-input');
+      const file = input.files[0];
+      if (!file) {
+        showToast('Pilih file backup .JSON terlebih dahulu.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.folders) || !Array.isArray(parsed.letters)) {
+            throw new Error('Format file backup tidak valid.');
+          }
+
+          for (const f of parsed.folders) {
+            await dbPut('folders', f);
+          }
+          for (const l of parsed.letters) {
+            await dbPut('letters', l);
+          }
+
+          input.value = '';
+          closeBackupModal();
+          await loadAllData();
+          showToast(`Berhasil memulihkan ${parsed.folders.length} folder & ${parsed.letters.length} surat!`, 'success');
+        } catch (err) {
+          showToast('Gagal membaca file backup: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmClearAllData() {
+      closeBackupModal();
+      openConfirmModal(
+        'Kosongkan Seluruh Database?',
+        'Semua folder, data surat, dan lampiran yang tersimpan di browser ini akan dihapus permanen. Pastikan Anda sudah melakukan Backup JSON jika diperlukan.',
+        async () => {
+          await dbClear('letters');
+          await dbClear('folders');
+          localStorage.setItem('earsip_seeded_v1', 'true');
+          // Recreate 1 default folder so user can start cleanly
+          await dbPut('folders', { id: 'fld-umum', name: 'Umum', color: 'blue' });
+          activeFolderId = 'ALL';
+          await loadAllData();
+          showToast('Seluruh data berhasil dibersihkan.', 'info');
+        }
+      );
+    }
+
+    function exportToCSV() {
+      if (letters.length === 0) {
+        showToast('Tidak ada data surat untuk diexport.', 'error');
+        return;
+      }
+
+      const headers = ['No', 'Jenis Surat', 'Nomor Surat', 'Tanggal Surat', 'Tanggal Diterima/Dikirim', 'Pengirim/Penerima', 'Perihal', 'Folder', 'Keterangan', 'Nama Lampiran'];
+      const rows = letters.map((l, idx) => {
+        const folder = folders.find(f => f.id === l.folderId);
+        return [
+          idx + 1,
+          l.type,
+          l.number,
+          l.letterDate,
+          l.processedDate,
+          l.party,
+          l.subject,
+          folder ? folder.name : '-',
+          l.notes || '',
+          l.attachment ? l.attachment.name : 'Tidak ada'
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const dateStamp = new Date().toISOString().split('T')[0];
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Arsip_Surat_${dateStamp}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast('Laporan rekap CSV/Excel berhasil diunduh!', 'success');
+    }
+
+    function downloadStandaloneHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File aplikasi portabel "index.html" berhasil diunduh!', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. Helpers: Storage Estimator, Confirm Modal, Toast & Formatting
+    // -----------------------------------------------------------------------
+    function calculateStorageUsage() {
+      try {
+        const totalChars = JSON.stringify(letters).length + JSON.stringify(folders).length;
+        document.getElementById('storage-usage-text').textContent = formatBytes(totalChars);
+      } catch (e) {
+        document.getElementById('storage-usage-text').textContent = 'Aktif';
+      }
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
+      if (confirmCallback) {
+        await confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error:   'bg-rose-900 text-white border-rose-700',
+        info:    'bg-slate-900 text-white border-slate-700'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error:   'alert-circle',
+        info:    'info'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+        <span class="flex-1">${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatDateID(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function dataURLToBlob(dataUrl) {
+      const arr = dataUrl.split(',');
+      const mime = arr[0].match(/:(.*?);/)[1];
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      return new Blob([u8arr], { type: mime });
+    }
+
+    function downloadDataUrl(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename || 'lampiran-surat';
+      a.click();
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. Bootstrap Application on Window Load
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        updateNetworkStatus();
+        await openDatabase();
+        await seedInitialDataIfEmpty();
+        await loadAllData();
+        lucide.createIcons();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Terjadi kesalahan saat memuat database lokal.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
