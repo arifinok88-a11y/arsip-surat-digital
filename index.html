@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Arsip Surat Digital SMAN 1 Nanga Pinoh — Sistem Manajemen Arsip & Folder Offline/Online</title>
+  <title>E-Arsip Surat Digital — Sistem Manajemen Arsip & Folder Offline/Online</title>
   
   <!-- PWA Meta & Dynamic Manifest -->
   <meta name="theme-color" content="#1e3a8a" />
@@ -47,28 +47,36 @@
   </script>
 
   <style>
-    /* Custom Scrollbar */
+    /* Custom Scrollbar - Dark Elegant Theme */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #f1f5f9;
+      background: #0f172a;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #334155;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+      background: #475569;
     }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+    }
+    .hero-mesh {
+      background-color: #070d1f;
+      background-image:
+        radial-gradient(at 12% 18%, rgba(37, 99, 235, 0.34) 0px, transparent 52%),
+        radial-gradient(at 88% 12%, rgba(14, 165, 233, 0.24) 0px, transparent 48%),
+        radial-gradient(at 76% 85%, rgba(245, 158, 11, 0.16) 0px, transparent 50%),
+        radial-gradient(at 18% 88%, rgba(99, 102, 241, 0.22) 0px, transparent 52%);
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
+<body class="hero-mesh text-slate-100 font-sans antialiased selection:bg-amber-400 selection:text-slate-950">
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -77,70 +85,86 @@
   <div class="min-h-screen flex flex-col lg:flex-row">
     
     <!-- Mobile Sidebar Overlay -->
-    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden transition-opacity"></div>
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
 
     <!-- Sidebar Navigation & Digital Folders -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-brand-950 text-white flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out shadow-xl shrink-0">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-gradient-to-b from-[#0b1536] via-[#0e1b44] to-[#081029] border-r border-indigo-400/15 text-white flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out shadow-2xl shrink-0">
       <!-- Brand Header -->
-      <div class="p-5 border-b border-brand-800/80 flex items-center justify-between">
+      <div class="p-5 border-b border-indigo-400/15 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-brand-500/30">
-            <i data-lucide="archive" class="w-5 h-5 text-white"></i>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-brand-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-brand-500/30">
+            <i data-lucide="archive" class="w-5 h-5 text-slate-950"></i>
           </div>
           <div>
-            <h1 class="font-bold text-lg tracking-tight leading-tight">SMAN 1 NANGA PINOH</h1>
-            <p class="text-xs text-brand-200 flex items-center gap-1.5 mt-0.5">
+            <h1 class="font-bold text-base tracking-tight leading-tight text-white">SMAN 1 NANGA PINOH</h1>
+            <p class="text-xs text-cyan-200/90 flex items-center gap-1.5 mt-0.5">
               <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
               <span id="status-text">Mode Offline Siap</span>
             </p>
           </div>
         </div>
-        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-brand-200 hover:bg-white/10">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Primary Action Button -->
-      <div class="p-4">
-        <button onclick="openLetterModal()" class="w-full py-3 px-4 bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-semibold rounded-xl shadow-md shadow-brand-950/50 flex items-center justify-center gap-2 transition-all cursor-pointer">
-          <i data-lucide="plus-circle" class="w-5 h-5"></i>
-          <span>Arsipkan Surat Baru</span>
+      <!-- Primary Action Button & Admin Role Banner -->
+      <div class="p-4 space-y-2.5">
+        <button id="btn-add-letter-sidebar" onclick="handleAdminAction(() => openLetterModal())" class="w-full py-3 px-4 bg-gradient-to-r from-brand-600 via-indigo-600 to-cyan-600 hover:from-brand-500 hover:to-cyan-500 text-white font-semibold rounded-xl shadow-lg shadow-brand-950/70 border border-white/15 flex items-center justify-center gap-2 transition-all cursor-pointer">
+          <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
+          <span>Input Surat (Admin)</span>
         </button>
+
+        <!-- Role Status Banner in Sidebar -->
+        <div id="sidebar-role-card" class="rounded-xl p-2.5 bg-slate-900/75 border border-indigo-400/20 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="sidebar-role-icon" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center shrink-0">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            </div>
+            <div class="min-w-0">
+              <p id="sidebar-role-title" class="text-xs font-bold text-white truncate">Mode Tamu (Lihat)</p>
+              <p id="sidebar-role-desc" class="text-[10px] text-cyan-200/75 truncate">Input & edit terkunci</p>
+            </div>
+          </div>
+          <button id="sidebar-auth-btn" onclick="openLoginModal()" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 text-[11px] font-bold shrink-0 transition-colors shadow-sm">
+            Login
+          </button>
+        </div>
       </div>
 
       <!-- Navigation Menu -->
       <div class="px-3 space-y-1">
-        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-brand-300/70 mb-2">Menu Utama</p>
-        <button onclick="selectView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-brand-800/80 text-white">
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-cyan-200/60 mb-2">Menu Utama</p>
+        <button onclick="selectView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-gradient-to-r from-brand-600/80 to-indigo-600/60 text-white border border-white/10">
           <span class="flex items-center gap-2.5">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 text-brand-300"></i>
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-cyan-300"></i>
             Dashboard & Semua Surat
           </span>
-          <span id="badge-all-count" class="text-xs bg-brand-700 text-brand-100 px-2 py-0.5 rounded-full font-semibold">0</span>
+          <span id="badge-all-count" class="text-xs bg-white/15 text-white px-2 py-0.5 rounded-full font-semibold">0</span>
         </button>
 
-        <button onclick="selectView('masuk')" id="nav-masuk" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-brand-100 hover:bg-brand-900/70 transition-colors">
+        <button onclick="selectView('masuk')" id="nav-masuk" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors">
           <span class="flex items-center gap-2.5">
             <i data-lucide="inbox" class="w-4 h-4 text-emerald-400"></i>
             Surat Masuk
           </span>
-          <span id="badge-masuk-count" class="text-xs bg-brand-900 text-brand-200 px-2 py-0.5 rounded-full">0</span>
+          <span id="badge-masuk-count" class="text-xs bg-white/10 text-slate-200 px-2 py-0.5 rounded-full">0</span>
         </button>
 
-        <button onclick="selectView('keluar')" id="nav-keluar" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-brand-100 hover:bg-brand-900/70 transition-colors">
+        <button onclick="selectView('keluar')" id="nav-keluar" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors">
           <span class="flex items-center gap-2.5">
             <i data-lucide="send" class="w-4 h-4 text-amber-400"></i>
             Surat Keluar
           </span>
-          <span id="badge-keluar-count" class="text-xs bg-brand-900 text-brand-200 px-2 py-0.5 rounded-full">0</span>
+          <span id="badge-keluar-count" class="text-xs bg-white/10 text-slate-200 px-2 py-0.5 rounded-full">0</span>
         </button>
       </div>
 
       <!-- Digital Folders Section -->
       <div class="mt-6 px-3 flex-1 overflow-y-auto">
         <div class="flex items-center justify-between px-3 mb-2">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-brand-300/70">Folder Digital</p>
-          <button onclick="openFolderModal()" title="Tambah Folder Baru" class="text-xs bg-brand-800 hover:bg-brand-700 text-brand-100 px-2 py-1 rounded-lg flex items-center gap-1 transition-colors">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-200/60">Folder Digital</p>
+          <button id="btn-add-folder" onclick="openFolderModal()" title="Tambah Folder Baru (Admin)" class="hidden text-xs bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/30 px-2 py-1 rounded-lg items-center gap-1 transition-colors">
             <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
             <span>Baru</span>
           </button>
@@ -151,21 +175,21 @@
       </div>
 
       <!-- Sidebar Footer: Storage & Tools -->
-      <div class="p-4 border-t border-brand-800/80 bg-brand-950/90 space-y-2.5">
-        <div class="bg-brand-900/60 rounded-xl p-3 border border-brand-800/60">
-          <div class="flex items-center justify-between text-xs text-brand-200 mb-1">
-            <span class="flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> Penyimpanan Lokal</span>
+      <div class="p-4 border-t border-indigo-400/15 bg-slate-950/60 space-y-2.5">
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+          <div class="flex items-center justify-between text-xs text-cyan-200 mb-1">
+            <span class="flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-amber-400"></i> Penyimpanan Lokal</span>
             <span id="storage-usage-text" class="font-semibold text-white">0 KB</span>
           </div>
-          <p class="text-[11px] text-brand-300/80">IndexedDB Offline Storage aktif</p>
+          <p class="text-[11px] text-slate-400">IndexedDB Offline Storage aktif</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="openBackupModal()" class="py-2 px-2.5 bg-brand-900 hover:bg-brand-800 text-brand-100 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 border border-brand-800 transition-colors">
+          <button onclick="openBackupModal()" class="py-2 px-2.5 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 border border-white/10 transition-colors">
             <i data-lucide="database-backup" class="w-3.5 h-3.5 text-cyan-400"></i>
             <span>Backup/Restore</span>
           </button>
-          <button onclick="openGuideModal()" class="py-2 px-2.5 bg-brand-900 hover:bg-brand-800 text-brand-100 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 border border-brand-800 transition-colors">
+          <button onclick="openGuideModal()" class="py-2 px-2.5 bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 border border-white/10 transition-colors">
             <i data-lucide="help-circle" class="w-3.5 h-3.5 text-amber-400"></i>
             <span>Panduan & PWA</span>
           </button>
@@ -177,32 +201,60 @@
     <main class="flex-1 flex flex-col min-w-0">
       
       <!-- Top Header Bar -->
-      <header class="bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <header class="glass-panel border-b border-indigo-400/15 sticky top-0 z-20 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
           <div>
             <div class="flex items-center gap-2">
-              <h2 id="current-view-title" class="text-xl font-bold text-slate-900">Dashboard Arsip Surat</h2>
-              <span id="active-folder-pill" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800"></span>
+              <h2 id="current-view-title" class="text-xl font-bold bg-gradient-to-r from-white via-cyan-100 to-amber-200 bg-clip-text text-transparent">Dashboard Arsip Surat</h2>
+              <span id="active-folder-pill" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30"></span>
             </div>
-            <p id="current-view-subtitle" class="text-xs sm:text-sm text-slate-500">Kelola dokumen surat masuk, surat keluar, dan lampiran digital secara terstruktur.</p>
+            <p id="current-view-subtitle" class="text-xs sm:text-sm text-slate-300/80">Kelola dokumen surat masuk, surat keluar, dan lampiran digital secara terstruktur.</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button id="install-pwa-btn" onclick="triggerInstallPWA()" class="hidden py-2 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-sm items-center gap-1.5 transition-colors">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <!-- Guest Controls -->
+          <div id="header-guest-controls" class="flex items-center gap-2">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 text-slate-300 border border-white/15 text-xs font-semibold">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Mode Lihat (Tamu)</span>
+            </span>
+            <button onclick="openLoginModal()" class="py-2 px-3.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition-all">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Login Admin</span>
+            </button>
+          </div>
+
+          <!-- Admin Controls -->
+          <div id="header-admin-controls" class="hidden items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span id="header-admin-name">Admin Aktif</span>
+            </span>
+            <button onclick="openAccountModal()" title="Ubah Password & Username Admin" class="py-2 px-3 bg-white/10 hover:bg-white/15 text-amber-200 border border-amber-400/30 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Password Admin</span>
+            </button>
+            <button onclick="logoutAdmin()" title="Keluar ke Mode Tamu" class="py-2 px-3 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/30 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Logout</span>
+            </button>
+          </div>
+
+          <button id="install-pwa-btn" onclick="triggerInstallPWA()" class="hidden py-2 px-3.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium rounded-xl shadow-sm items-center gap-1.5 transition-colors">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>Install Aplikasi</span>
           </button>
-          <button onclick="exportToCSV()" class="py-2 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium rounded-xl flex items-center gap-1.5 transition-colors">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+          <button onclick="exportToCSV()" class="py-2 px-3.5 bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 text-xs sm:text-sm font-medium rounded-xl flex items-center gap-1.5 transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
             <span class="hidden sm:inline">Export Excel/CSV</span>
             <span class="sm:hidden">CSV</span>
           </button>
-          <button onclick="openGuideModal()" class="py-2 px-3.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs sm:text-sm font-medium rounded-xl flex items-center gap-1.5 transition-colors">
-            <i data-lucide="globe" class="w-4 h-4"></i>
+          <button onclick="openGuideModal()" class="py-2 px-3.5 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 text-xs sm:text-sm font-medium rounded-xl flex items-center gap-1.5 transition-colors">
+            <i data-lucide="globe" class="w-4 h-4 text-cyan-300"></i>
             <span class="hidden md:inline">Offline & GitHub Pages</span>
           </button>
         </div>
@@ -211,62 +263,86 @@
       <!-- Workspace Container -->
       <div class="p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
 
-        <!-- Statistics Cards -->
+        <!-- Hero Welcome Banner (Berwarna & Elegan) -->
+        <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#13265c] via-[#1d3b8b] to-[#0f4c75] border border-cyan-300/20 p-6 sm:p-7 shadow-2xl">
+          <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+          <div class="absolute right-24 -bottom-16 w-64 h-64 rounded-full bg-cyan-400/15 blur-2xl pointer-events-none"></div>
+          <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-semibold">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Sistem Tata Usaha Digital Terpadu</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">E-Arsip Surat Digital — SMAN 1 Nanga Pinoh</h2>
+              <p class="text-xs sm:text-sm text-cyan-100/85 max-w-2xl leading-relaxed">
+                Penyimpanan arsip surat masuk & keluar berbasis folder digital. Pengunjung dapat menelusuri & melihat dokumen secara terbuka, sedangkan penambahan dan pengelolaan surat dilindungi autentikasi Admin.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button onclick="handleAdminAction(() => openLetterModal())" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-amber-500/20 flex items-center gap-2 transition-all">
+                <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                <span>Tambah Surat (Admin)</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Statistics Cards (Colored Glass Gradient Cards) -->
         <section id="stats-section" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <!-- Total Surat -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div class="bg-gradient-to-br from-blue-900/70 via-slate-900/80 to-indigo-950/90 p-5 rounded-2xl border border-blue-400/25 shadow-xl flex items-center justify-between">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Arsip Surat</p>
-              <h3 id="stat-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</h3>
-              <p class="text-xs text-slate-500 mt-1">Tersimpan di database lokal</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-blue-200/80">Total Arsip Surat</p>
+              <h3 id="stat-total" class="text-2xl sm:text-3xl font-bold text-white mt-1">0</h3>
+              <p class="text-xs text-blue-200/65 mt-1">Tersimpan di database lokal</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-400/30 text-blue-300 flex items-center justify-center">
               <i data-lucide="files" class="w-6 h-6"></i>
             </div>
           </div>
 
           <!-- Surat Masuk -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div class="bg-gradient-to-br from-emerald-900/65 via-slate-900/80 to-teal-950/90 p-5 rounded-2xl border border-emerald-400/25 shadow-xl flex items-center justify-between">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Surat Masuk</p>
-              <h3 id="stat-masuk" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</h3>
-              <p class="text-xs text-slate-500 mt-1">Dokumen diterima instansi</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-200/80">Surat Masuk</p>
+              <h3 id="stat-masuk" class="text-2xl sm:text-3xl font-bold text-emerald-300 mt-1">0</h3>
+              <p class="text-xs text-emerald-200/65 mt-1">Dokumen diterima instansi</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
               <i data-lucide="inbox" class="w-6 h-6"></i>
             </div>
           </div>
 
           <!-- Surat Keluar -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div class="bg-gradient-to-br from-amber-900/60 via-slate-900/80 to-orange-950/90 p-5 rounded-2xl border border-amber-400/25 shadow-xl flex items-center justify-between">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Surat Keluar</p>
-              <h3 id="stat-keluar" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</h3>
-              <p class="text-xs text-slate-500 mt-1">Dokumen diterbitkan keluar</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-amber-200/80">Surat Keluar</p>
+              <h3 id="stat-keluar" class="text-2xl sm:text-3xl font-bold text-amber-300 mt-1">0</h3>
+              <p class="text-xs text-amber-200/65 mt-1">Dokumen diterbitkan keluar</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center">
               <i data-lucide="send" class="w-6 h-6"></i>
             </div>
           </div>
 
           <!-- Surat Bulan Ini -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div class="bg-gradient-to-br from-purple-900/65 via-slate-900/80 to-indigo-950/90 p-5 rounded-2xl border border-purple-400/25 shadow-xl flex items-center justify-between">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Arsip Bulan Ini</p>
-              <h3 id="stat-bulan-ini" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1">0</h3>
-              <p id="stat-bulan-label" class="text-xs text-slate-500 mt-1">Periode berjalan</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-purple-200/80">Arsip Bulan Ini</p>
+              <h3 id="stat-bulan-ini" class="text-2xl sm:text-3xl font-bold text-purple-300 mt-1">0</h3>
+              <p id="stat-bulan-label" class="text-xs text-purple-200/65 mt-1">Periode berjalan</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/30 text-purple-300 flex items-center justify-center">
               <i data-lucide="calendar-check" class="w-6 h-6"></i>
             </div>
           </div>
         </section>
 
         <!-- Category Distribution Bar (Dashboard Overview) -->
-        <section id="category-summary-card" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <section id="category-summary-card" class="bg-slate-900/75 backdrop-blur-md p-5 rounded-2xl border border-indigo-400/20 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-600"></i>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-cyan-400"></i>
               Distribusi Arsip Berdasarkan Folder Digital
             </h3>
             <span class="text-xs text-slate-400">Klik folder untuk memfilter daftar surat</span>
@@ -277,17 +353,17 @@
         </section>
 
         <!-- Search & Advanced Filter Toolbar -->
-        <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+        <section class="bg-slate-900/75 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-indigo-400/20 shadow-xl space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
             <!-- Real-time Search -->
             <div class="md:col-span-5 relative">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="search-input" oninput="applyFilters()" placeholder="Cari nomor surat, perihal, pengirim/penerima..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all" />
+              <i data-lucide="search" class="w-4 h-4 text-cyan-300/70 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="search-input" oninput="applyFilters()" placeholder="Cari nomor surat, perihal, pengirim/penerima..." class="w-full pl-10 pr-4 py-2.5 bg-slate-950/75 border border-indigo-400/25 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all" />
             </div>
 
             <!-- Filter Jenis Surat -->
             <div class="md:col-span-2">
-              <select id="filter-type" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+              <select id="filter-type" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-950/75 border border-indigo-400/25 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-400">
                 <option value="ALL">Semua Jenis</option>
                 <option value="MASUK">Surat Masuk</option>
                 <option value="KELUAR">Surat Keluar</option>
@@ -296,18 +372,18 @@
 
             <!-- Filter Folder -->
             <div class="md:col-span-2">
-              <select id="filter-folder" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+              <select id="filter-folder" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-950/75 border border-indigo-400/25 rounded-xl text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-400">
                 <option value="ALL">Semua Folder</option>
               </select>
             </div>
 
             <!-- Reset Filter Button -->
             <div class="md:col-span-3 flex items-center gap-2">
-              <button onclick="toggleDateRangeFilter()" class="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-1.5 transition-colors">
-                <i data-lucide="calendar-range" class="w-4 h-4 text-slate-500"></i>
+              <button onclick="toggleDateRangeFilter()" class="flex-1 py-2.5 px-3 bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10 text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="calendar-range" class="w-4 h-4 text-cyan-300"></i>
                 <span>Tanggal</span>
               </button>
-              <button onclick="resetFilters()" class="py-2.5 px-3 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-1 transition-colors" title="Reset Semua Filter">
+              <button onclick="resetFilters()" class="py-2.5 px-3 bg-white/10 hover:bg-rose-500/20 hover:text-rose-200 text-slate-300 border border-white/10 text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-1 transition-colors" title="Reset Semua Filter">
                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                 <span>Reset</span>
               </button>
@@ -315,31 +391,31 @@
           </div>
 
           <!-- Collapsible Date Range Filter -->
-          <div id="date-range-panel" class="hidden pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div id="date-range-panel" class="hidden pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Dari Tanggal Surat</label>
-              <input type="date" id="filter-date-start" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <label class="block text-xs font-medium text-slate-300 mb-1">Dari Tanggal Surat</label>
+              <input type="date" id="filter-date-start" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-950/80 border border-indigo-400/25 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Sampai Tanggal Surat</label>
-              <input type="date" id="filter-date-end" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <label class="block text-xs font-medium text-slate-300 mb-1">Sampai Tanggal Surat</label>
+              <input type="date" id="filter-date-end" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-950/80 border border-indigo-400/25 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400" />
             </div>
-            <div class="text-xs text-slate-500 pb-2">
-              Menyaring berdasarkan kolom <strong>Tanggal Surat</strong>.
+            <div class="text-xs text-slate-400 pb-2">
+              Menyaring berdasarkan kolom <strong class="text-slate-200">Tanggal Surat</strong>.
             </div>
           </div>
         </section>
 
         <!-- Letters Table / List Section -->
-        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <section class="bg-slate-900/80 backdrop-blur-md rounded-2xl border border-indigo-400/20 shadow-2xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-white/10 bg-gradient-to-r from-indigo-950/70 to-slate-900/70 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <h3 class="font-bold text-slate-800">Daftar Dokumen Arsip</h3>
-              <span id="filtered-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">0 dokumen</span>
+              <h3 class="font-bold text-white">Daftar Dokumen Arsip</h3>
+              <span id="filtered-count-badge" class="text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 px-2.5 py-0.5 rounded-full">0 dokumen</span>
             </div>
-            <div class="flex items-center gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2 text-xs text-slate-300">
               <span>Urutkan:</span>
-              <select id="sort-order" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700 font-medium focus:outline-none">
+              <select id="sort-order" onchange="applyFilters()" class="bg-slate-950/80 border border-indigo-400/25 rounded-lg px-2.5 py-1 text-slate-100 font-medium focus:outline-none">
                 <option value="newest">Terbaru Ditambahkan</option>
                 <option value="date-desc">Tanggal Surat (Terbaru)</option>
                 <option value="date-asc">Tanggal Surat (Terlama)</option>
@@ -352,7 +428,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr class="bg-slate-950/60 border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-cyan-200/75">
                   <th class="py-3.5 px-4">Jenis & No. Surat</th>
                   <th class="py-3.5 px-4">Tanggal</th>
                   <th class="py-3.5 px-4">Perihal & Keterangan</th>
@@ -362,7 +438,7 @@
                   <th class="py-3.5 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="letters-table-body" class="divide-y divide-slate-100 text-sm">
+              <tbody id="letters-table-body" class="divide-y divide-white/10 text-sm">
                 <!-- Rows populated via JS -->
               </tbody>
             </table>
@@ -370,16 +446,16 @@
 
           <!-- Empty State -->
           <div id="empty-state" class="hidden py-16 px-4 text-center">
-            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+            <div class="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 text-cyan-300 flex items-center justify-center mx-auto mb-4">
               <i data-lucide="folder-open" class="w-8 h-8"></i>
             </div>
-            <h4 class="text-base font-bold text-slate-800">Tidak ada arsip surat ditemukan</h4>
-            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">Belum ada surat pada folder/filter ini, atau kata kunci pencarian tidak cocok.</p>
+            <h4 class="text-base font-bold text-white">Tidak ada arsip surat ditemukan</h4>
+            <p class="text-sm text-slate-400 max-w-md mx-auto mt-1">Belum ada surat pada folder/filter ini, atau kata kunci pencarian tidak cocok.</p>
             <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <button onclick="openLetterModal()" class="py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl inline-flex items-center gap-2">
-                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Surat Baru
+              <button onclick="handleAdminAction(() => openLetterModal())" class="py-2.5 px-4 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-bold rounded-xl inline-flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Surat Baru (Admin)
               </button>
-              <button onclick="resetFilters()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">
+              <button onclick="resetFilters()" class="py-2.5 px-4 bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium rounded-xl">
                 Reset Filter
               </button>
             </div>
@@ -391,16 +467,134 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 0A: LOGIN ADMIN                                                 -->
+  <!-- ===================================================================== -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-[#111d42] to-[#0a1128] rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-indigo-400/25 text-slate-100">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-900 to-indigo-900 border-b border-white/10 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center">
+            <i data-lucide="shield-lock" class="w-4 h-4 text-amber-300"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base leading-tight">Login Administrator</h3>
+            <p class="text-[11px] text-cyan-200/80">Autentikasi wajib untuk menambah & mengelola arsip</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+        <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/35 text-xs text-rose-200 font-medium flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+          <span id="login-error-text">Username atau password salah.</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Username Admin *</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username admin" class="w-full pl-10 pr-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Password Admin *</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full pl-10 pr-10 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" title="Tampilkan/Sembunyikan Password">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-amber-400/10 border border-amber-400/25 rounded-xl p-3 text-xs text-amber-100 space-y-1">
+          <p class="font-bold flex items-center gap-1.5 text-amber-300">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i>
+            Kredensial Default Awal:
+          </p>
+          <div class="flex items-center justify-between bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-amber-400/20 font-mono text-[11px]">
+            <span>User: <strong class="text-amber-300">admin</strong> | Pass: <strong class="text-amber-300">admin123</strong></span>
+            <button type="button" onclick="fillDefaultCredentials()" class="text-cyan-300 font-sans font-semibold hover:underline">Isi Otomatis</button>
+          </div>
+          <p class="text-[11px] text-slate-300">Ganti password kapan saja melalui tombol <strong>Password Admin</strong> setelah login.</p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeLoginModal()" class="py-2.5 px-4 bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium rounded-xl">
+            Batal
+          </button>
+          <button type="submit" class="py-2.5 px-5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-bold rounded-xl shadow-lg flex items-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk Admin</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 0B: PENGATURAN PASSWORD & AKUN ADMIN                            -->
+  <!-- ===================================================================== -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-[#111d42] to-[#0a1128] rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-indigo-400/25 text-slate-100">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-900 to-indigo-900 border-b border-white/10 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-amber-400"></i>
+          <span>Ubah Password & Username Admin</span>
+        </h3>
+        <button onclick="closeAccountModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveAdminCredentials(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Perbarui username dan password Admin untuk melindungi hak penambahan, pengeditan, dan penghapusan surat.
+        </p>
+
+        <div>
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Username Admin Baru *</label>
+          <input type="text" id="acc-new-username" required minlength="3" class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Password Baru *</label>
+          <input type="password" id="acc-new-password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Konfirmasi Password Baru *</label>
+          <input type="password" id="acc-confirm-password" required minlength="4" placeholder="Ulangi password baru" class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+
+        <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+          <button type="button" onclick="resetAdminCredentialsDefault()" class="text-xs font-semibold text-slate-400 hover:text-rose-300 hover:underline">
+            Reset ke Default
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeAccountModal()" class="py-2 px-4 bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium rounded-xl">Batal</button>
+            <button type="submit" class="py-2 px-5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-bold rounded-xl">Simpan Password</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 1: TAMBAH / EDIT SURAT                                          -->
   <!-- ===================================================================== -->
-  <div id="letter-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-auto border border-slate-200">
-      <div class="px-6 py-4 bg-brand-950 text-white flex items-center justify-between">
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-gradient-to-b from-[#111d42] to-[#0a1128] rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-auto border border-indigo-400/25 text-slate-100">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-900 to-indigo-900 border-b border-white/10 text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <i data-lucide="file-plus-2" class="w-5 h-5 text-brand-300"></i>
+          <i data-lucide="file-plus-2" class="w-5 h-5 text-amber-300"></i>
           <h3 id="letter-modal-title" class="font-bold text-lg">Arsipkan Surat Baru</h3>
         </div>
-        <button onclick="closeLetterModal()" class="p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+        <button onclick="closeLetterModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-white/10">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -410,30 +604,30 @@
 
         <!-- Jenis Surat Radio Cards -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Jenis Surat *</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-cyan-200/80 mb-2">Jenis Surat *</label>
           <div class="grid grid-cols-2 gap-3">
             <label class="cursor-pointer">
               <input type="radio" name="letterType" value="MASUK" checked onchange="updateFormLabels()" class="peer sr-only" />
-              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 flex items-center gap-2.5 transition-all">
-                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div class="p-3 rounded-xl border-2 border-white/15 bg-slate-950/60 peer-checked:border-emerald-400 peer-checked:bg-emerald-500/15 flex items-center gap-2.5 transition-all">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
                   <i data-lucide="inbox" class="w-4 h-4"></i>
                 </div>
                 <div>
-                  <p class="text-sm font-bold text-slate-800">Surat Masuk</p>
-                  <p class="text-[11px] text-slate-500">Diterima dari pihak luar</p>
+                  <p class="text-sm font-bold text-white">Surat Masuk</p>
+                  <p class="text-[11px] text-slate-300">Diterima dari pihak luar</p>
                 </div>
               </div>
             </label>
 
             <label class="cursor-pointer">
               <input type="radio" name="letterType" value="KELUAR" onchange="updateFormLabels()" class="peer sr-only" />
-              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50/70 flex items-center gap-2.5 transition-all">
-                <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+              <div class="p-3 rounded-xl border-2 border-white/15 bg-slate-950/60 peer-checked:border-amber-400 peer-checked:bg-amber-500/15 flex items-center gap-2.5 transition-all">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center">
                   <i data-lucide="send" class="w-4 h-4"></i>
                 </div>
                 <div>
-                  <p class="text-sm font-bold text-slate-800">Surat Keluar</p>
-                  <p class="text-[11px] text-slate-500">Dikirim ke pihak luar</p>
+                  <p class="text-sm font-bold text-white">Surat Keluar</p>
+                  <p class="text-[11px] text-slate-300">Dikirim ke pihak luar</p>
                 </div>
               </div>
             </label>
@@ -442,13 +636,13 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat *</label>
-            <input type="text" id="letter-number" required placeholder="Contoh: 005/UND-PEM/XII/2026" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+            <label class="block text-xs font-semibold text-cyan-100 mb-1">Nomor Surat *</label>
+            <input type="text" id="letter-number" required placeholder="Contoh: 005/UND-PEM/XII/2026" class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Folder Penyimpanan *</label>
-            <select id="letter-folder" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+            <label class="block text-xs font-semibold text-cyan-100 mb-1">Folder Penyimpanan *</label>
+            <select id="letter-folder" required class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
               <!-- Populated dynamically -->
             </select>
           </div>
@@ -456,47 +650,47 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Tertulis di Surat *</label>
-            <input type="date" id="letter-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+            <label class="block text-xs font-semibold text-cyan-100 mb-1">Tanggal Tertulis di Surat *</label>
+            <input type="date" id="letter-date" required class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400" />
           </div>
 
           <div>
-            <label id="label-received-date" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Diterima *</label>
-            <input type="date" id="letter-processed-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+            <label id="label-received-date" class="block text-xs font-semibold text-cyan-100 mb-1">Tanggal Diterima *</label>
+            <input type="date" id="letter-processed-date" required class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400" />
           </div>
         </div>
 
         <div>
-          <label id="label-party" class="block text-xs font-semibold text-slate-700 mb-1">Instansi / Pengirim Surat *</label>
-          <input type="text" id="letter-party" required placeholder="Nama instansi, perusahaan, atau perorangan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+          <label id="label-party" class="block text-xs font-semibold text-cyan-100 mb-1">Instansi / Pengirim Surat *</label>
+          <input type="text" id="letter-party" required placeholder="Nama instansi, perusahaan, atau perorangan" class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Perihal / Judul Surat *</label>
-          <input type="text" id="letter-subject" required placeholder="Ringkasan pokok isi surat" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white" />
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Perihal / Judul Surat *</label>
+          <input type="text" id="letter-subject" required placeholder="Ringkasan pokok isi surat" class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Disposisi (Opsional)</label>
-          <textarea id="letter-notes" rows="2" placeholder="Catatan tambahan, lokasi rak fisik, atau instruksi disposisi..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"></textarea>
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Keterangan / Disposisi (Opsional)</label>
+          <textarea id="letter-notes" rows="2" placeholder="Catatan tambahan, lokasi rak fisik, atau instruksi disposisi..." class="w-full px-3.5 py-2 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400"></textarea>
         </div>
 
         <!-- File Upload Area -->
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Lampiran File Digital (PDF, Gambar JPG/PNG, Word/Dokumen)</label>
-          <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 bg-slate-50/70 transition-colors">
-            <input type="file" id="letter-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx" onchange="handleFileSelect(event)" class="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-700 cursor-pointer" />
-            <div id="file-preview-info" class="mt-2 text-xs text-slate-500 flex items-center justify-between">
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Lampiran File Digital (PDF, Gambar JPG/PNG, Word/Dokumen)</label>
+          <div class="border-2 border-dashed border-indigo-400/35 hover:border-cyan-400 rounded-xl p-4 bg-slate-950/60 transition-colors">
+            <input type="file" id="letter-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx" onchange="handleFileSelect(event)" class="block w-full text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:bg-amber-300 cursor-pointer" />
+            <div id="file-preview-info" class="mt-2 text-xs text-slate-400 flex items-center justify-between">
               <span>Disimpan langsung di IndexedDB browser Anda (aman & offline).</span>
             </div>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
-          <button type="button" onclick="closeLetterModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">
+        <div class="pt-3 border-t border-white/10 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeLetterModal()" class="py-2.5 px-4 bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium rounded-xl">
             Batal
           </button>
-          <button type="submit" class="py-2.5 px-6 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-md flex items-center gap-2">
+          <button type="submit" class="py-2.5 px-6 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-bold rounded-xl shadow-lg flex items-center gap-2">
             <i data-lucide="save" class="w-4 h-4"></i>
             <span>Simpan Arsip Surat</span>
           </button>
@@ -508,33 +702,33 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: MANAJEMEN FOLDER (TAMBAH / RENAME)                           -->
   <!-- ===================================================================== -->
-  <div id="folder-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="px-6 py-4 bg-brand-950 text-white flex items-center justify-between">
+  <div id="folder-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-[#111d42] to-[#0a1128] rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-indigo-400/25 text-slate-100">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-900 to-indigo-900 border-b border-white/10 text-white flex items-center justify-between">
         <h3 id="folder-modal-title" class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="folder-plus" class="w-5 h-5 text-brand-300"></i>
+          <i data-lucide="folder-plus" class="w-5 h-5 text-amber-300"></i>
           <span>Buat Folder Digital Baru</span>
         </h3>
-        <button onclick="closeFolderModal()" class="p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+        <button onclick="closeFolderModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-white/10">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form onsubmit="saveFolder(event)" class="p-6 space-y-4">
         <input type="hidden" id="folder-id" />
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Folder *</label>
-          <input type="text" id="folder-name" required placeholder="Misal: Kepegawaian, Kontrak Kerja, Pajak..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <label class="block text-xs font-semibold text-cyan-100 mb-1">Nama Folder *</label>
+          <input type="text" id="folder-name" required placeholder="Misal: Kepegawaian, Kontrak Kerja, Pajak..." class="w-full px-3.5 py-2.5 bg-slate-950/80 border border-indigo-400/30 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Warna Label Folder</label>
+          <label class="block text-xs font-semibold text-cyan-100 mb-1.5">Warna Label Folder</label>
           <div class="grid grid-cols-6 gap-2" id="folder-color-picker">
             <!-- Color options injected via JS -->
           </div>
           <input type="hidden" id="folder-color" value="blue" />
         </div>
-        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeFolderModal()" class="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">Batal</button>
-          <button type="submit" class="py-2 px-5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl">Simpan Folder</button>
+        <div class="pt-3 border-t border-white/10 flex justify-end gap-2">
+          <button type="button" onclick="closeFolderModal()" class="py-2 px-4 bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium rounded-xl">Batal</button>
+          <button type="submit" class="py-2 px-5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-bold rounded-xl">Simpan Folder</button>
         </div>
       </form>
     </div>
@@ -543,34 +737,34 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: PREVIEW LAMPIRAN & DETAIL SURAT                              -->
   <!-- ===================================================================== -->
-  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full h-[90vh] flex flex-col overflow-hidden border border-slate-200">
-      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#0d1633] rounded-2xl shadow-2xl max-w-5xl w-full h-[90vh] flex flex-col overflow-hidden border border-indigo-400/25 text-slate-100">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-brand-950 to-indigo-950 border-b border-white/10 text-white flex items-center justify-between gap-4 shrink-0">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span id="preview-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-600">SURAT</span>
             <h3 id="preview-title" class="font-bold text-sm sm:text-base truncate">Detail Dokumen</h3>
           </div>
-          <p id="preview-subtitle" class="text-xs text-slate-400 truncate mt-0.5"></p>
+          <p id="preview-subtitle" class="text-xs text-cyan-200/75 truncate mt-0.5"></p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="preview-download-btn" class="hidden py-2 px-3.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>Unduh File</span>
           </button>
-          <button onclick="closePreviewModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200">
+          <button onclick="closePreviewModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
 
       <!-- Detail Metadata Strip -->
-      <div id="preview-meta" class="bg-slate-50 border-b border-slate-200 px-5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs shrink-0">
+      <div id="preview-meta" class="bg-slate-900/90 border-b border-white/10 px-5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs shrink-0">
         <!-- Filled dynamically -->
       </div>
 
       <!-- Attachment Viewer Canvas -->
-      <div id="preview-body" class="flex-1 bg-slate-200/70 overflow-auto flex items-center justify-center p-4">
+      <div id="preview-body" class="flex-1 bg-slate-950/90 overflow-auto flex items-center justify-center p-4">
         <!-- PDF iframe / Image / Fallback -->
       </div>
     </div>
@@ -579,49 +773,58 @@
   <!-- ===================================================================== -->
   <!-- MODAL 4: BACKUP & RESTORE DATABASE (.JSON)                            -->
   <!-- ===================================================================== -->
-  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-auto">
-      <div class="px-6 py-4 bg-brand-950 text-white flex items-center justify-between">
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-gradient-to-b from-[#111d42] to-[#0a1128] rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-indigo-400/25 text-slate-100 my-auto">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-900 to-indigo-900 border-b border-white/10 text-white flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
           <i data-lucide="database-backup" class="w-5 h-5 text-cyan-400"></i>
           <span>Backup & Restore Database Arsip</span>
         </h3>
-        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-white/10">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <div class="p-6 space-y-5">
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 space-y-1">
-          <p class="font-bold flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i> Penyimpanan 100% Lokal & Privat</p>
-          <p>Semua surat, folder, dan file lampiran tersimpan di perangkat Anda. Lakukan backup berkala ke file <strong>.JSON</strong> agar data aman atau bisa dipindahkan ke komputer lain.</p>
+        <div class="bg-cyan-500/10 border border-cyan-400/25 rounded-xl p-4 text-xs text-cyan-100 space-y-1">
+          <p class="font-bold flex items-center gap-1.5 text-cyan-300"><i data-lucide="shield-check" class="w-4 h-4"></i> Penyimpanan 100% Lokal & Privat</p>
+          <p>Semua surat, folder, dan file lampiran tersimpan di perangkat Anda. Lakukan backup berkala ke file <strong class="text-white">.JSON</strong> agar data aman atau bisa dipindahkan ke komputer lain.</p>
         </div>
 
         <!-- Export Backup -->
-        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
-          <h4 class="font-bold text-sm text-slate-800">1. Export / Unduh Backup Lengkap (.JSON)</h4>
-          <p class="text-xs text-slate-500">Mengunduh seluruh folder, metadata surat, beserta semua file lampiran PDF/Gambar ke dalam satu file arsip.</p>
-          <button onclick="exportDatabaseJSON()" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors">
+        <div class="border border-white/15 bg-slate-950/60 rounded-xl p-4 space-y-3">
+          <h4 class="font-bold text-sm text-white">1. Export / Unduh Backup Lengkap (.JSON)</h4>
+          <p class="text-xs text-slate-300">Mengunduh seluruh folder, metadata surat, beserta semua file lampiran PDF/Gambar ke dalam satu file arsip.</p>
+          <button onclick="exportDatabaseJSON()" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors">
             <i data-lucide="download-cloud" class="w-4 h-4"></i>
             <span>Download File Backup (.JSON)</span>
           </button>
         </div>
 
-        <!-- Import Backup -->
-        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
-          <h4 class="font-bold text-sm text-slate-800">2. Restore / Pulihkan dari File Backup</h4>
-          <p class="text-xs text-slate-500">Pilih file <code>.json</code> hasil backup sebelumnya untuk memulihkan atau menggabungkan data arsip.</p>
-          <input type="file" id="restore-file-input" accept=".json" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer" />
-          <button onclick="importDatabaseJSON()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors">
-            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-            <span>Pulihkan Data dari File JSON</span>
-          </button>
+        <!-- Import Backup (Admin Only) -->
+        <div class="border border-white/15 bg-slate-950/60 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm text-white">2. Restore / Pulihkan dari File Backup</h4>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 border border-amber-400/30">Khusus Admin</span>
+          </div>
+          <p class="text-xs text-slate-300">Pilih file <code class="text-cyan-300">.json</code> hasil backup sebelumnya untuk memulihkan atau menggabungkan data arsip.</p>
+          <div id="restore-controls-wrapper" class="space-y-3">
+            <input type="file" id="restore-file-input" accept=".json" class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:bg-amber-300 cursor-pointer" />
+            <button onclick="importDatabaseJSON()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span>Pulihkan Data dari File JSON</span>
+            </button>
+          </div>
+          <div id="restore-locked-notice" class="hidden p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center justify-between gap-2">
+            <span>Login sebagai Admin untuk memulihkan database.</span>
+            <button type="button" onclick="closeBackupModal(); openLoginModal();" class="text-amber-300 font-bold hover:underline shrink-0">Login Admin</button>
+          </div>
         </div>
 
-        <!-- Reset Demo Data -->
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+        <!-- Reset Demo Data (Admin Only) -->
+        <div id="clear-data-section" class="pt-2 border-t border-white/10 flex items-center justify-between">
           <span class="text-xs text-slate-400">Hapus contoh data awal / kosongkan arsip:</span>
-          <button onclick="confirmClearAllData()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline">
+          <button onclick="confirmClearAllData()" class="text-xs font-semibold text-rose-400 hover:text-rose-300 hover:underline">
             Hapus Semua Data
           </button>
         </div>
@@ -632,51 +835,49 @@
   <!-- ===================================================================== -->
   <!-- MODAL 5: PANDUAN OFFLINE (PWA/INSTALLER) & DEPLOY GITHUB PAGES        -->
   <!-- ===================================================================== -->
-  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-auto">
-      <div class="px-6 py-4 bg-brand-950 text-white flex items-center justify-between">
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-gradient-to-b from-[#111d42] to-[#0a1128] rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-indigo-400/25 text-slate-100 my-auto">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-900 to-indigo-900 border-b border-white/10 text-white flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
           <i data-lucide="book-open-check" class="w-5 h-5 text-amber-400"></i>
           <span>Panduan Aplikasi Offline & Hosting Online GitHub Pages</span>
         </h3>
-        <button onclick="closeGuideModal()" class="p-1.5 rounded-lg text-brand-200 hover:bg-brand-900">
+        <button onclick="closeGuideModal()" class="p-1.5 rounded-lg text-slate-300 hover:bg-white/10">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto text-sm text-slate-700">
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto text-sm text-slate-200">
         
         <!-- Section 1: Offline Desktop/Mobile App -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="font-bold text-brand-900 flex items-center gap-2">
-              <i data-lucide="laptop" class="w-4 h-4 text-brand-600"></i>
+        <div class="bg-slate-950/60 border border-white/15 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h4 class="font-bold text-cyan-200 flex items-center gap-2">
+              <i data-lucide="laptop" class="w-4 h-4 text-cyan-400"></i>
               1. Menjalankan Secara Offline & Install di Komputer/HP
             </h4>
-            <button onclick="downloadStandaloneHTML()" class="py-1.5 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5">
+            <button onclick="downloadStandaloneHTML()" class="py-1.5 px-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-bold rounded-lg flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> Simpan File .HTML
             </button>
           </div>
-          <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
-            <li><strong>Cara Langsung (Portabel):</strong> Simpan halaman ini sebagai file <code>index.html</code> (klik tombol <em>Simpan File .HTML</em> di atas atau tekan <kbd class="px-1.5 py-0.5 bg-white border rounded">Ctrl+S</kbd>). Klik ganda file tersebut kapan saja tanpa koneksi internet—semua data dan file lampiran tetap tersimpan aman di browser.</li>
-            <li><strong>Install Sebagai Aplikasi Desktop (PWA):</strong> Jika dibuka melalui Chrome/Edge (via localhost atau GitHub Pages), klik ikon <strong>Install App</strong> di ujung kanan kolom alamat browser (atau menu <em>Titik Tiga &rarr; Simpan dan bagikan &rarr; Instal halaman sebagai aplikasi</em>) untuk membuat ikon pintasan di Desktop/Start Menu layaknya aplikasi native!</li>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+            <li><strong class="text-white">Cara Langsung (Portabel):</strong> Simpan halaman ini sebagai file <code class="text-cyan-300">index.html</code>. Klik ganda file tersebut kapan saja tanpa koneksi internet—semua data dan file lampiran tetap tersimpan aman di browser.</li>
+            <li><strong class="text-white">Install Sebagai Aplikasi Desktop (PWA):</strong> Jika dibuka melalui Chrome/Edge (via localhost atau GitHub Pages), klik ikon <strong class="text-white">Install App</strong> di ujung kanan kolom alamat browser untuk membuat ikon pintasan di Desktop/Start Menu.</li>
           </ul>
         </div>
 
         <!-- Section 2: GitHub Pages -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          <h4 class="font-bold text-brand-900 flex items-center gap-2">
-            <i data-lucide="github" class="w-4 h-4 text-slate-900"></i>
-            2. Cara Menghosting Online Gratis di GitHub Pages
+        <div class="bg-slate-950/60 border border-white/15 rounded-2xl p-4 space-y-2.5">
+          <h4 class="font-bold text-cyan-200 flex items-center gap-2">
+            <i data-lucide="github" class="w-4 h-4 text-amber-300"></i>
+            2. Cara Menghosting Online Gratis di GitHub Pages & Hak Akses
           </h4>
-          <p class="text-xs text-slate-600">Karena aplikasi ini dibangun dalam arsitektur <strong>Single-File Tanpa Backend</strong>, Anda dapat menghostingnya secara gratis dan permanen di GitHub:</p>
-          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
-            <li>Unduh/simpan kode aplikasi ini dengan nama file wajib: <strong><code>index.html</code></strong>.</li>
-            <li>Buat akun di <a href="https://github.com" target="_blank" class="text-brand-600 font-semibold underline">github.com</a> dan klik tombol <strong>New Repository</strong> (misalnya beri nama <code>arsip-surat-digital</code>, pilih <em>Public</em>).</li>
-            <li>Klik <strong>uploading an existing file</strong>, unggah file <code>index.html</code> Anda, lalu klik <strong>Commit changes</strong>.</li>
-            <li>Buka tab <strong>Settings</strong> pada repositori tersebut &rarr; pilih menu <strong>Pages</strong> di sidebar kiri.</li>
-            <li>Pada bagian <em>Build and deployment &rarr; Branch</em>, pilih <strong><code>main</code></strong> dan folder <strong><code>/(root)</code></strong>, lalu klik <strong>Save</strong>.</li>
-            <li>Tunggu 1–2 menit, tautan online aplikasi Anda (contoh: <code>https://username.github.io/arsip-surat-digital/</code>) akan aktif dan bisa diinstal sebagai PWA!</li>
+          <p class="text-xs text-slate-300">Karena aplikasi ini dibangun dalam arsitektur <strong class="text-white">Single-File Tanpa Backend</strong>, Anda dapat menghostingnya secara gratis di GitHub:</p>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+            <li>Unduh/simpan kode aplikasi ini dengan nama file wajib: <strong class="text-cyan-300"><code>index.html</code></strong>.</li>
+            <li>Buat akun di <a href="https://github.com" target="_blank" class="text-amber-300 font-semibold underline">github.com</a> dan buat <strong class="text-white">New Repository</strong> (misalnya <code class="text-cyan-300">arsip-surat-digital</code>).</li>
+            <li>Unggah file <code class="text-cyan-300">index.html</code> Anda, lalu buka <strong class="text-white">Settings &rarr; Pages &rarr; Branch: main</strong> dan klik <strong class="text-white">Save</strong>.</li>
+            <li><strong class="text-amber-300">Hak Akses Admin:</strong> Pengunjung umum hanya bisa melihat dan mengunduh surat. Klik <strong class="text-white">Login Admin</strong> (default: <code class="text-amber-300">admin</code> / <code class="text-amber-300">admin123</code>) untuk menambah, mengedit, atau menghapus surat.</li>
           </ol>
         </div>
 
@@ -687,18 +888,18 @@
   <!-- ===================================================================== -->
   <!-- CONFIRMATION MODAL (Pengganti confirm() bawaan browser)               -->
   <!-- ===================================================================== -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 space-y-4">
-      <div class="flex items-center gap-3 text-rose-600">
-        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-[#111d42] to-[#0a1128] rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-rose-400/30 text-slate-100 space-y-4">
+      <div class="flex items-center gap-3 text-rose-400">
+        <div class="w-10 h-10 rounded-full bg-rose-500/20 border border-rose-400/30 flex items-center justify-center shrink-0">
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
         </div>
-        <h3 id="confirm-title" class="font-bold text-base text-slate-900">Konfirmasi Hapus</h3>
+        <h3 id="confirm-title" class="font-bold text-base text-white">Konfirmasi Hapus</h3>
       </div>
-      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed">Apakah Anda yakin?</p>
+      <p id="confirm-message" class="text-sm text-slate-300 leading-relaxed">Apakah Anda yakin?</p>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeConfirmModal()" class="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">Batal</button>
-        <button id="confirm-ok-btn" class="py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl">Ya, Lanjutkan</button>
+        <button onclick="closeConfirmModal()" class="py-2 px-4 bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium rounded-xl">Batal</button>
+        <button id="confirm-ok-btn" class="py-2 px-4 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-xl">Ya, Lanjutkan</button>
       </div>
     </div>
   </div>
@@ -713,11 +914,11 @@
     (function setupPWA() {
       try {
         const manifest = {
-          name: "E-Arsip Surat Digital",
+          name: "E-Arsip Surat Digital SMAN 1 Nanga Pinoh",
           short_name: "E-Arsip",
           start_url: "./",
           display: "standalone",
-          background_color: "#f1f5f9",
+          background_color: "#070d1f",
           theme_color: "#1e3a8a",
           icons: [
             {
@@ -763,6 +964,7 @@
     function updateNetworkStatus() {
       const dot = document.getElementById('status-dot');
       const text = document.getElementById('status-text');
+      if (!dot || !text) return;
       if (navigator.onLine) {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
         text.textContent = 'Online & Offline Siap';
@@ -782,12 +984,12 @@
     let db = null;
 
     const FOLDER_COLORS = {
-      blue:   { label: 'Biru',   bg: 'bg-blue-500',   pill: 'bg-blue-50 text-blue-700 border-blue-200',     bar: 'bg-blue-600' },
-      emerald:{ label: 'Hijau',  bg: 'bg-emerald-500',pill: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-600' },
-      amber:  { label: 'Kuning', bg: 'bg-amber-500',  pill: 'bg-amber-50 text-amber-700 border-amber-200',   bar: 'bg-amber-500' },
-      purple: { label: 'Ungu',   bg: 'bg-purple-500', pill: 'bg-purple-50 text-purple-700 border-purple-200', bar: 'bg-purple-600' },
-      rose:   { label: 'Merah',  bg: 'bg-rose-500',   pill: 'bg-rose-50 text-rose-700 border-rose-200',     bar: 'bg-rose-600' },
-      cyan:   { label: 'Cyan',   bg: 'bg-cyan-500',   pill: 'bg-cyan-50 text-cyan-700 border-cyan-200',     bar: 'bg-cyan-600' }
+      blue:   { label: 'Biru',   bg: 'bg-blue-400',    pill: 'bg-blue-500/20 text-blue-200 border-blue-400/30',       bar: 'bg-gradient-to-r from-blue-500 to-cyan-400' },
+      emerald:{ label: 'Hijau',  bg: 'bg-emerald-400', pill: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30', bar: 'bg-gradient-to-r from-emerald-500 to-teal-400' },
+      amber:  { label: 'Kuning', bg: 'bg-amber-400',   pill: 'bg-amber-500/20 text-amber-200 border-amber-400/30',     bar: 'bg-gradient-to-r from-amber-500 to-orange-400' },
+      purple: { label: 'Ungu',   bg: 'bg-purple-400',  pill: 'bg-purple-500/20 text-purple-200 border-purple-400/30',   bar: 'bg-gradient-to-r from-purple-500 to-indigo-400' },
+      rose:   { label: 'Merah',  bg: 'bg-rose-400',    pill: 'bg-rose-500/20 text-rose-200 border-rose-400/30',       bar: 'bg-gradient-to-r from-rose-500 to-pink-400' },
+      cyan:   { label: 'Cyan',   bg: 'bg-cyan-400',    pill: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/30',       bar: 'bg-gradient-to-r from-cyan-500 to-sky-400' }
     };
 
     function openDatabase() {
@@ -858,14 +1060,212 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. Application State & Seed Data (Contoh Data Awal)
+    // 3. Application State, Admin Auth (RBAC) & Seed Data
     // -----------------------------------------------------------------------
+    const AUTH_CREDS_KEY = 'earsip_admin_creds_v1';
+    const AUTH_SESSION_KEY = 'earsip_admin_session_v1';
+
+    let isAdmin = false;
+    let pendingPostLoginCallback = null;
     let folders = [];
     let letters = [];
     let activeView = 'dashboard'; // 'dashboard' | 'masuk' | 'keluar'
     let activeFolderId = 'ALL';
     let currentPreviewUrl = null;
     let pendingAttachment = null; // { name, type, size, dataUrl }
+
+    function getAdminCredentials() {
+      try {
+        const raw = localStorage.getItem(AUTH_CREDS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.username && parsed.password) return parsed;
+        }
+      } catch (e) {
+        console.warn('Failed reading admin creds:', e);
+      }
+      return { username: 'admin', password: 'admin123' };
+    }
+
+    function initAuthSession() {
+      isAdmin = sessionStorage.getItem(AUTH_SESSION_KEY) === 'true';
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      const creds = getAdminCredentials();
+
+      const headerGuest = document.getElementById('header-guest-controls');
+      const headerAdmin = document.getElementById('header-admin-controls');
+      const headerAdminName = document.getElementById('header-admin-name');
+
+      const btnAddLetterSidebar = document.getElementById('btn-add-letter-sidebar');
+      const btnAddFolder = document.getElementById('btn-add-folder');
+      const sidebarRoleIcon = document.getElementById('sidebar-role-icon');
+      const sidebarRoleTitle = document.getElementById('sidebar-role-title');
+      const sidebarRoleDesc = document.getElementById('sidebar-role-desc');
+      const sidebarAuthBtn = document.getElementById('sidebar-auth-btn');
+
+      const restoreControls = document.getElementById('restore-controls-wrapper');
+      const restoreLocked = document.getElementById('restore-locked-notice');
+      const clearDataSection = document.getElementById('clear-data-section');
+
+      if (isAdmin) {
+        headerGuest.classList.add('hidden');
+        headerAdmin.classList.remove('hidden');
+        headerAdmin.classList.add('flex');
+        headerAdminName.textContent = `Admin: ${creds.username}`;
+
+        btnAddLetterSidebar.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-amber-300"></i><span>Arsipkan Surat Baru</span>`;
+
+        btnAddFolder.classList.remove('hidden');
+        btnAddFolder.classList.add('flex');
+
+        sidebarRoleIcon.className = 'w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0';
+        sidebarRoleIcon.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i>';
+        sidebarRoleTitle.textContent = `Admin (${creds.username})`;
+        sidebarRoleDesc.textContent = 'Akses penuh aktif';
+        sidebarAuthBtn.textContent = 'Logout';
+        sidebarAuthBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-500/80 hover:bg-rose-500 text-white text-[11px] font-bold shrink-0 transition-colors';
+        sidebarAuthBtn.onclick = logoutAdmin;
+
+        if (restoreControls) restoreControls.classList.remove('hidden');
+        if (restoreLocked) restoreLocked.classList.add('hidden');
+        if (clearDataSection) clearDataSection.classList.remove('hidden');
+      } else {
+        headerGuest.classList.remove('hidden');
+        headerAdmin.classList.add('hidden');
+        headerAdmin.classList.remove('flex');
+
+        btnAddLetterSidebar.innerHTML = `<i data-lucide="lock" class="w-4 h-4 text-amber-300"></i><span>Input Surat (Admin)</span>`;
+
+        btnAddFolder.classList.add('hidden');
+        btnAddFolder.classList.remove('flex');
+
+        sidebarRoleIcon.className = 'w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center shrink-0';
+        sidebarRoleIcon.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5"></i>';
+        sidebarRoleTitle.textContent = 'Mode Tamu (Lihat)';
+        sidebarRoleDesc.textContent = 'Input & edit terkunci';
+        sidebarAuthBtn.textContent = 'Login';
+        sidebarAuthBtn.className = 'px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 text-[11px] font-bold shrink-0 transition-colors';
+        sidebarAuthBtn.onclick = () => openLoginModal();
+
+        if (restoreControls) restoreControls.classList.add('hidden');
+        if (restoreLocked) restoreLocked.classList.remove('hidden');
+        if (clearDataSection) clearDataSection.classList.add('hidden');
+      }
+
+      if (folders.length > 0 || letters.length > 0) {
+        renderSidebarFolders();
+        applyFilters();
+      }
+      lucide.createIcons();
+    }
+
+    function handleAdminAction(callback) {
+      if (isAdmin) {
+        callback();
+      } else {
+        pendingPostLoginCallback = callback;
+        showToast('Silakan login Admin terlebih dahulu untuk menambah atau mengubah surat.', 'info');
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('login-error-box').classList.add('hidden');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('login-username').focus(), 50);
+      lucide.createIcons();
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+      pendingPostLoginCallback = null;
+    }
+
+    function fillDefaultCredentials() {
+      const creds = getAdminCredentials();
+      document.getElementById('login-username').value = creds.username;
+      document.getElementById('login-password').value = creds.password;
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const inputUser = document.getElementById('login-username').value.trim();
+      const inputPass = document.getElementById('login-password').value;
+      const creds = getAdminCredentials();
+
+      if (inputUser === creds.username && inputPass === creds.password) {
+        isAdmin = true;
+        sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+        const nextAction = pendingPostLoginCallback;
+        closeLoginModal();
+        updateAuthUI();
+        showToast(`Selamat datang, Admin (${creds.username})! Akses penuh dibuka.`, 'success');
+        if (typeof nextAction === 'function') {
+          nextAction();
+        }
+      } else {
+        const errBox = document.getElementById('login-error-box');
+        document.getElementById('login-error-text').textContent = 'Username atau password Admin tidak sesuai.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      updateAuthUI();
+      showToast('Anda telah keluar. Aplikasi kembali ke Mode Tamu (Lihat-Saja).', 'info');
+    }
+
+    function openAccountModal() {
+      if (!isAdmin) return;
+      const creds = getAdminCredentials();
+      document.getElementById('acc-new-username').value = creds.username;
+      document.getElementById('acc-new-password').value = '';
+      document.getElementById('acc-confirm-password').value = '';
+      document.getElementById('account-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAccountModal() {
+      document.getElementById('account-modal').classList.add('hidden');
+    }
+
+    function saveAdminCredentials(event) {
+      event.preventDefault();
+      if (!isAdmin) return;
+
+      const newUser = document.getElementById('acc-new-username').value.trim();
+      const newPass = document.getElementById('acc-new-password').value;
+      const confirmPass = document.getElementById('acc-confirm-password').value;
+
+      if (newPass !== confirmPass) {
+        showToast('Konfirmasi password baru tidak cocok.', 'error');
+        return;
+      }
+
+      localStorage.setItem(AUTH_CREDS_KEY, JSON.stringify({ username: newUser, password: newPass }));
+      closeAccountModal();
+      updateAuthUI();
+      showToast('Username dan password Admin berhasil diperbarui!', 'success');
+    }
+
+    function resetAdminCredentialsDefault() {
+      localStorage.removeItem(AUTH_CREDS_KEY);
+      closeAccountModal();
+      updateAuthUI();
+      showToast('Akun Admin dikembalikan ke default (admin / admin123).', 'info');
+    }
 
     async function seedInitialDataIfEmpty() {
       const existingFolders = await dbGetAll('folders');
@@ -890,17 +1290,23 @@
 
         const sampleAttachmentSvg = `data:image/svg+xml;utf8,${encodeURIComponent(
           `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1050" viewBox="0 0 800 1050">
-            <rect width="800" height="1050" fill="#ffffff"/>
-            <rect x="40" y="40" width="720" height="970" fill="none" stroke="#1e3a8a" stroke-width="3"/>
-            <text x="400" y="110" font-family="Arial" font-size="24" font-weight="bold" fill="#1e3a8a" text-anchor="middle">CONTOH DOKUMEN ARSIP DIGITAL</text>
-            <line x1="80" y1="135" x2="720" y2="135" stroke="#1e3a8a" stroke-width="2"/>
-            <text x="80" y="190" font-family="Arial" font-size="16" fill="#334155">Nomor : 001/UND-RAK/XII/${yyyy}</text>
-            <text x="80" y="220" font-family="Arial" font-size="16" fill="#334155">Perihal : Undangan Rapat Koordinasi Digitalisasi Arsip</text>
-            <text x="80" y="280" font-family="Arial" font-size="15" fill="#475569">Dengan hormat,</text>
-            <text x="80" y="315" font-family="Arial" font-size="15" fill="#475569">Ini adalah pratinjau lampiran contoh yang tersimpan di IndexedDB.</text>
-            <text x="80" y="345" font-family="Arial" font-size="15" fill="#475569">Anda dapat mengunggah file PDF, JPG, PNG, atau dokumen asli Anda.</text>
-            <rect x="520" y="780" width="180" height="80" rx="8" fill="#eff6ff" stroke="#2563eb"/>
-            <text x="610" y="825" font-family="Arial" font-size="14" font-weight="bold" fill="#1d4ed8" text-anchor="middle">TERVERIFIKASI DIGITAL</text>
+            <defs>
+              <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="1050" fill="url(#bgGrad)"/>
+            <rect x="40" y="40" width="720" height="970" rx="16" fill="#0b132b" stroke="#38bdf8" stroke-width="3"/>
+            <text x="400" y="110" font-family="Arial" font-size="24" font-weight="bold" fill="#fbbf24" text-anchor="middle">CONTOH DOKUMEN ARSIP DIGITAL</text>
+            <line x1="80" y1="135" x2="720" y2="135" stroke="#38bdf8" stroke-width="2"/>
+            <text x="80" y="190" font-family="Arial" font-size="16" fill="#e2e8f0">Nomor : 001/UND-RAK/XII/${yyyy}</text>
+            <text x="80" y="220" font-family="Arial" font-size="16" fill="#e2e8f0">Perihal : Undangan Rapat Koordinasi Digitalisasi Arsip</text>
+            <text x="80" y="280" font-family="Arial" font-size="15" fill="#cbd5e1">Dengan hormat,</text>
+            <text x="80" y="315" font-family="Arial" font-size="15" fill="#cbd5e1">Ini adalah pratinjau lampiran contoh yang tersimpan di IndexedDB.</text>
+            <text x="80" y="345" font-family="Arial" font-size="15" fill="#cbd5e1">Anda dapat mengunggah file PDF, JPG, PNG, atau dokumen asli Anda.</text>
+            <rect x="520" y="780" width="180" height="80" rx="10" fill="#1d4ed8" stroke="#fbbf24" stroke-width="2"/>
+            <text x="610" y="825" font-family="Arial" font-size="14" font-weight="bold" fill="#fef08a" text-anchor="middle">TERVERIFIKASI DIGITAL</text>
           </svg>`
         )}`;
 
@@ -980,15 +1386,15 @@
       const isAllActive = activeFolderId === 'ALL';
       const allBtn = document.createElement('div');
       allBtn.className = `group flex items-center justify-between px-3 py-2 rounded-xl text-sm cursor-pointer transition-colors ${
-        isAllActive ? 'bg-brand-800 text-white font-semibold' : 'text-brand-100 hover:bg-brand-900/70'
+        isAllActive ? 'bg-gradient-to-r from-brand-600/80 to-indigo-600/60 text-white font-semibold border border-white/10' : 'text-slate-200 hover:bg-white/10'
       }`;
       allBtn.onclick = () => selectFolder('ALL');
       allBtn.innerHTML = `
         <span class="flex items-center gap-2.5 truncate">
-          <i data-lucide="layers" class="w-4 h-4 text-brand-300 shrink-0"></i>
+          <i data-lucide="layers" class="w-4 h-4 text-cyan-300 shrink-0"></i>
           <span class="truncate">Semua Folder</span>
         </span>
-        <span class="text-xs px-2 py-0.5 rounded-full ${isAllActive ? 'bg-brand-700 text-white' : 'bg-brand-900 text-brand-300'}">${letters.length}</span>
+        <span class="text-xs px-2 py-0.5 rounded-full ${isAllActive ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300'}">${letters.length}</span>
       `;
       container.appendChild(allBtn);
 
@@ -999,7 +1405,7 @@
 
         const row = document.createElement('div');
         row.className = `group flex items-center justify-between px-3 py-2 rounded-xl text-sm cursor-pointer transition-colors ${
-          isActive ? 'bg-brand-800 text-white font-semibold' : 'text-brand-100 hover:bg-brand-900/70'
+          isActive ? 'bg-gradient-to-r from-brand-600/80 to-indigo-600/60 text-white font-semibold border border-white/10' : 'text-slate-200 hover:bg-white/10'
         }`;
 
         row.innerHTML = `
@@ -1008,15 +1414,16 @@
             <span class="truncate">${escapeHtml(folder.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <span class="text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-brand-700 text-white' : 'bg-brand-900 text-brand-300'} group-hover:hidden">${count}</span>
+            <span class="text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300'} ${isAdmin ? 'group-hover:hidden' : ''}">${count}</span>
+            ${isAdmin ? `
             <div class="hidden group-hover:flex items-center gap-0.5">
-              <button onclick="event.stopPropagation(); openFolderModal('${folder.id}')" title="Ubah Nama Folder" class="p-1 hover:bg-brand-700 rounded text-brand-200 hover:text-white">
+              <button onclick="event.stopPropagation(); openFolderModal('${folder.id}')" title="Ubah Nama Folder" class="p-1 hover:bg-white/15 rounded text-slate-200 hover:text-white">
                 <i data-lucide="pencil" class="w-3 h-3"></i>
               </button>
-              <button onclick="event.stopPropagation(); deleteFolder('${folder.id}')" title="Hapus Folder" class="p-1 hover:bg-rose-600 rounded text-brand-200 hover:text-white">
+              <button onclick="event.stopPropagation(); deleteFolder('${folder.id}')" title="Hapus Folder" class="p-1 hover:bg-rose-500 rounded text-slate-200 hover:text-white">
                 <i data-lucide="trash-2" class="w-3 h-3"></i>
               </button>
-            </div>
+            </div>` : ''}
           </div>
         `;
         container.appendChild(row);
@@ -1086,13 +1493,13 @@
 
         const card = document.createElement('div');
         card.onclick = () => selectFolder(folder.id);
-        card.className = 'p-3 rounded-xl border border-slate-200/80 hover:border-brand-400 bg-slate-50/60 hover:bg-white cursor-pointer transition-all';
+        card.className = 'p-3.5 rounded-xl border border-white/10 hover:border-cyan-400/50 bg-slate-950/65 hover:bg-slate-900/90 cursor-pointer transition-all';
         card.innerHTML = `
-          <div class="flex items-center justify-between text-xs mb-1.5">
-            <span class="font-semibold text-slate-700 truncate pr-2">${escapeHtml(folder.name)}</span>
-            <span class="font-bold text-slate-900 shrink-0">${count} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-semibold text-slate-200 truncate pr-2">${escapeHtml(folder.name)}</span>
+            <span class="font-bold text-white shrink-0">${count} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
           </div>
-          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
             <div class="h-full ${colorObj.bar} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
           </div>
         `;
@@ -1109,22 +1516,16 @@
       const sortOrder = document.getElementById('sort-order').value;
 
       let filtered = letters.filter(item => {
-        // View filter
         if (activeView === 'masuk' && item.type !== 'MASUK') return false;
         if (activeView === 'keluar' && item.type !== 'KELUAR') return false;
-
-        // Dropdown type filter
         if (typeFilter !== 'ALL' && item.type !== typeFilter) return false;
 
-        // Folder filter (sync between sidebar and dropdown)
         const effectiveFolder = folderFilter !== 'ALL' ? folderFilter : activeFolderId;
         if (effectiveFolder !== 'ALL' && item.folderId !== effectiveFolder) return false;
 
-        // Date range filter
         if (dateStart && item.letterDate < dateStart) return false;
         if (dateEnd && item.letterDate > dateEnd) return false;
 
-        // Keyword search
         if (query) {
           const haystack = `${item.number} ${item.subject} ${item.party} ${item.notes || ''}`.toLowerCase();
           if (!haystack.includes(query)) return false;
@@ -1133,7 +1534,6 @@
         return true;
       });
 
-      // Sorting
       filtered.sort((a, b) => {
         if (sortOrder === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
         if (sortOrder === 'date-desc') return (b.letterDate || '').localeCompare(a.letterDate || '');
@@ -1168,36 +1568,36 @@
 
         const isMasuk = item.type === 'MASUK';
         const typeBadge = isMasuk
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="arrow-down-left" class="w-3 h-3"></i> MASUK</span>`
-          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="arrow-up-right" class="w-3 h-3"></i> KELUAR</span>`;
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"><i data-lucide="arrow-down-left" class="w-3 h-3"></i> MASUK</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30"><i data-lucide="arrow-up-right" class="w-3 h-3"></i> KELUAR</span>`;
 
         const hasAttachment = item.attachment && item.attachment.dataUrl;
         const attachmentHtml = hasAttachment
-          ? `<button onclick="previewLetter('${item.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition-colors" title="${escapeHtml(item.attachment.name)}">
+          ? `<button onclick="previewLetter('${item.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 transition-colors" title="${escapeHtml(item.attachment.name)}">
                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
                <span class="max-w-[110px] truncate">${escapeHtml(item.attachment.name)}</span>
              </button>`
-          : `<span class="text-xs text-slate-400 italic">Tidak ada file</span>`;
+          : `<span class="text-xs text-slate-500 italic">Tidak ada file</span>`;
 
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/90 transition-colors group';
+        tr.className = 'hover:bg-white/5 transition-colors group';
         tr.innerHTML = `
           <td class="py-3.5 px-4 align-top">
             <div class="space-y-1">
               ${typeBadge}
-              <p class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(item.number)}</p>
+              <p class="font-bold text-white text-xs sm:text-sm">${escapeHtml(item.number)}</p>
             </div>
           </td>
           <td class="py-3.5 px-4 align-top whitespace-nowrap">
-            <p class="text-xs font-semibold text-slate-800">${formatDateID(item.letterDate)}</p>
+            <p class="text-xs font-semibold text-slate-200">${formatDateID(item.letterDate)}</p>
             <p class="text-[11px] text-slate-400 mt-0.5">${isMasuk ? 'Diterima' : 'Dikirim'}: ${formatDateID(item.processedDate)}</p>
           </td>
           <td class="py-3.5 px-4 align-top max-w-xs">
-            <p class="font-semibold text-slate-800 line-clamp-2">${escapeHtml(item.subject)}</p>
-            ${item.notes ? `<p class="text-xs text-slate-500 line-clamp-1 mt-0.5">${escapeHtml(item.notes)}</p>` : ''}
+            <p class="font-semibold text-slate-100 line-clamp-2">${escapeHtml(item.subject)}</p>
+            ${item.notes ? `<p class="text-xs text-slate-400 line-clamp-1 mt-0.5">${escapeHtml(item.notes)}</p>` : ''}
           </td>
           <td class="py-3.5 px-4 align-top">
-            <p class="text-xs sm:text-sm font-medium text-slate-700">${escapeHtml(item.party)}</p>
+            <p class="text-xs sm:text-sm font-medium text-slate-200">${escapeHtml(item.party)}</p>
           </td>
           <td class="py-3.5 px-4 align-top whitespace-nowrap">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${colorObj.pill}">
@@ -1210,15 +1610,16 @@
           </td>
           <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
             <div class="inline-flex items-center justify-end gap-1">
-              <button onclick="previewLetter('${item.id}')" title="Lihat Detail & Preview" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+              <button onclick="previewLetter('${item.id}')" title="Lihat Detail & Preview" class="p-2 rounded-lg text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/15 transition-colors">
                 <i data-lucide="eye" class="w-4 h-4"></i>
               </button>
-              <button onclick="openLetterModal('${item.id}')" title="Edit Arsip" class="p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+              ${isAdmin ? `
+              <button onclick="openLetterModal('${item.id}')" title="Edit Arsip" class="p-2 rounded-lg text-slate-300 hover:text-amber-300 hover:bg-amber-500/15 transition-colors">
                 <i data-lucide="edit-3" class="w-4 h-4"></i>
               </button>
-              <button onclick="deleteLetter('${item.id}')" title="Hapus Arsip" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+              <button onclick="deleteLetter('${item.id}')" title="Hapus Arsip" class="p-2 rounded-lg text-slate-300 hover:text-rose-300 hover:bg-rose-500/15 transition-colors">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+              </button>` : ''}
             </div>
           </td>
         `;
@@ -1246,13 +1647,13 @@
     function selectView(view) {
       activeView = view;
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('bg-brand-800/80', 'text-white');
-        btn.classList.add('text-brand-100');
+        btn.classList.remove('bg-gradient-to-r', 'from-brand-600/80', 'to-indigo-600/60', 'text-white', 'border', 'border-white/10');
+        btn.classList.add('text-slate-200');
       });
       const activeBtn = document.getElementById(`nav-${view}`);
       if (activeBtn) {
-        activeBtn.classList.add('bg-brand-800/80', 'text-white');
-        activeBtn.classList.remove('text-brand-100');
+        activeBtn.classList.add('bg-gradient-to-r', 'from-brand-600/80', 'to-indigo-600/60', 'text-white', 'border', 'border-white/10');
+        activeBtn.classList.remove('text-slate-200');
       }
 
       const typeSelect = document.getElementById('filter-type');
@@ -1311,7 +1712,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 6. CRUD Surat (Tambah, Edit, Hapus, Upload File)
+    // 6. CRUD Surat (Hanya Admin)
     // -----------------------------------------------------------------------
     function updateFormLabels() {
       const type = document.querySelector('input[name="letterType"]:checked').value;
@@ -1327,6 +1728,10 @@
     }
 
     function openLetterModal(editId = null) {
+      if (!isAdmin) {
+        handleAdminAction(() => openLetterModal(editId));
+        return;
+      }
       if (folders.length === 0) {
         showToast('Buat minimal satu folder digital terlebih dahulu.', 'error');
         openFolderModal();
@@ -1358,10 +1763,10 @@
         if (item.attachment) {
           pendingAttachment = item.attachment;
           document.getElementById('file-preview-info').innerHTML = `
-            <span class="text-emerald-700 font-medium flex items-center gap-1">
+            <span class="text-emerald-300 font-medium flex items-center gap-1">
               <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> File terlampir: ${escapeHtml(item.attachment.name)} (${formatBytes(item.attachment.size)})
             </span>
-            <button type="button" onclick="removePendingAttachment()" class="text-rose-600 hover:underline font-semibold">Hapus file</button>
+            <button type="button" onclick="removePendingAttachment()" class="text-rose-400 hover:underline font-semibold">Hapus file</button>
           `;
         } else {
           document.getElementById('file-preview-info').textContent = 'Belum ada file lampiran. Pilih file di atas untuk mengunggah.';
@@ -1395,7 +1800,6 @@
       const file = event.target.files[0];
       if (!file) return;
 
-      // Limit check (e.g., 25MB per file for smooth JSON backup)
       if (file.size > 25 * 1024 * 1024) {
         showToast('Ukuran file terlalu besar (maksimal 25 MB per file).', 'error');
         event.target.value = '';
@@ -1411,10 +1815,10 @@
           dataUrl: e.target.result
         };
         document.getElementById('file-preview-info').innerHTML = `
-          <span class="text-brand-700 font-medium flex items-center gap-1">
+          <span class="text-cyan-300 font-medium flex items-center gap-1">
             <i data-lucide="file-check" class="w-3.5 h-3.5"></i> Siap disimpan: ${escapeHtml(file.name)} (${formatBytes(file.size)})
           </span>
-          <button type="button" onclick="removePendingAttachment()" class="text-rose-600 hover:underline font-semibold">Batal file</button>
+          <button type="button" onclick="removePendingAttachment()" class="text-rose-400 hover:underline font-semibold">Batal file</button>
         `;
         lucide.createIcons();
       };
@@ -1429,6 +1833,10 @@
 
     async function saveLetter(event) {
       event.preventDefault();
+      if (!isAdmin) {
+        showToast('Akses ditolak. Hanya Admin yang dapat menyimpan arsip.', 'error');
+        return;
+      }
       const id = document.getElementById('letter-id').value || `srt-${Date.now()}`;
       const existing = letters.find(l => l.id === id);
 
@@ -1454,6 +1862,10 @@
     }
 
     function deleteLetter(id) {
+      if (!isAdmin) {
+        showToast('Akses ditolak. Hanya Admin yang dapat menghapus arsip.', 'error');
+        return;
+      }
       const item = letters.find(l => l.id === id);
       if (!item) return;
 
@@ -1469,7 +1881,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 7. CRUD Folder Digital
+    // 7. CRUD Folder Digital (Hanya Admin)
     // -----------------------------------------------------------------------
     function renderColorPicker(selectedColor) {
       const container = document.getElementById('folder-color-picker');
@@ -1481,8 +1893,8 @@
           document.getElementById('folder-color').value = key;
           renderColorPicker(key);
         };
-        btn.className = `h-9 rounded-xl ${val.bg} flex items-center justify-center text-white transition-transform ${
-          selectedColor === key ? 'ring-2 ring-offset-2 ring-slate-900 scale-105' : 'opacity-75 hover:opacity-100'
+        btn.className = `h-9 rounded-xl ${val.bg} flex items-center justify-center text-slate-950 transition-transform ${
+          selectedColor === key ? 'ring-2 ring-offset-2 ring-offset-[#0a1128] ring-amber-300 scale-105' : 'opacity-75 hover:opacity-100'
         }`;
         btn.innerHTML = selectedColor === key ? '<i data-lucide="check" class="w-4 h-4"></i>' : '';
         container.appendChild(btn);
@@ -1491,17 +1903,21 @@
     }
 
     function openFolderModal(editId = null) {
+      if (!isAdmin) {
+        handleAdminAction(() => openFolderModal(editId));
+        return;
+      }
       const modal = document.getElementById('folder-modal');
       if (editId) {
         const f = folders.find(item => item.id === editId);
         if (!f) return;
-        document.getElementById('folder-modal-title').innerHTML = '<i data-lucide="folder-edit" class="w-5 h-5 text-brand-300"></i><span>Ubah Nama Folder</span>';
+        document.getElementById('folder-modal-title').innerHTML = '<i data-lucide="folder-edit" class="w-5 h-5 text-amber-300"></i><span>Ubah Nama Folder</span>';
         document.getElementById('folder-id').value = f.id;
         document.getElementById('folder-name').value = f.name;
         document.getElementById('folder-color').value = f.color || 'blue';
         renderColorPicker(f.color || 'blue');
       } else {
-        document.getElementById('folder-modal-title').innerHTML = '<i data-lucide="folder-plus" class="w-5 h-5 text-brand-300"></i><span>Buat Folder Digital Baru</span>';
+        document.getElementById('folder-modal-title').innerHTML = '<i data-lucide="folder-plus" class="w-5 h-5 text-amber-300"></i><span>Buat Folder Digital Baru</span>';
         document.getElementById('folder-id').value = '';
         document.getElementById('folder-name').value = '';
         document.getElementById('folder-color').value = 'blue';
@@ -1517,6 +1933,10 @@
 
     async function saveFolder(event) {
       event.preventDefault();
+      if (!isAdmin) {
+        showToast('Akses ditolak. Hanya Admin yang dapat mengelola folder.', 'error');
+        return;
+      }
       const id = document.getElementById('folder-id').value || `fld-${Date.now()}`;
       const name = document.getElementById('folder-name').value.trim();
       const color = document.getElementById('folder-color').value;
@@ -1530,6 +1950,10 @@
     }
 
     function deleteFolder(id) {
+      if (!isAdmin) {
+        showToast('Akses ditolak. Hanya Admin yang dapat menghapus folder.', 'error');
+        return;
+      }
       const folder = folders.find(f => f.id === id);
       if (!folder) return;
 
@@ -1563,16 +1987,16 @@
 
       document.getElementById('preview-badge').textContent = item.type === 'MASUK' ? 'SURAT MASUK' : 'SURAT KELUAR';
       document.getElementById('preview-badge').className = `text-[11px] font-bold px-2 py-0.5 rounded-md ${
-        item.type === 'MASUK' ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'
+        item.type === 'MASUK' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-slate-950'
       }`;
       document.getElementById('preview-title').textContent = `${item.number} — ${item.subject}`;
       document.getElementById('preview-subtitle').textContent = `${item.type === 'MASUK' ? 'Dari' : 'Kepada'}: ${item.party}`;
 
       document.getElementById('preview-meta').innerHTML = `
-        <div><span class="text-slate-400 block">Tanggal Surat</span><strong class="text-slate-800">${formatDateID(item.letterDate)}</strong></div>
-        <div><span class="text-slate-400 block">${item.type === 'MASUK' ? 'Tanggal Diterima' : 'Tanggal Dikirim'}</span><strong class="text-slate-800">${formatDateID(item.processedDate)}</strong></div>
-        <div><span class="text-slate-400 block">Folder Arsip</span><strong class="text-brand-700">${escapeHtml(folder ? folder.name : '-')}</strong></div>
-        <div><span class="text-slate-400 block">Keterangan</span><strong class="text-slate-700">${escapeHtml(item.notes || '-')}</strong></div>
+        <div><span class="text-slate-400 block">Tanggal Surat</span><strong class="text-white">${formatDateID(item.letterDate)}</strong></div>
+        <div><span class="text-slate-400 block">${item.type === 'MASUK' ? 'Tanggal Diterima' : 'Tanggal Dikirim'}</span><strong class="text-white">${formatDateID(item.processedDate)}</strong></div>
+        <div><span class="text-slate-400 block">Folder Arsip</span><strong class="text-cyan-300">${escapeHtml(folder ? folder.name : '-')}</strong></div>
+        <div><span class="text-slate-400 block">Keterangan</span><strong class="text-slate-200">${escapeHtml(item.notes || '-')}</strong></div>
       `;
 
       const body = document.getElementById('preview-body');
@@ -1592,21 +2016,21 @@
         if (type.includes('pdf')) {
           const blob = dataURLToBlob(dataUrl);
           currentPreviewUrl = URL.createObjectURL(blob);
-          body.innerHTML = `<iframe src="${currentPreviewUrl}" class="w-full h-full rounded-xl bg-white shadow-inner border border-slate-300"></iframe>`;
+          body.innerHTML = `<iframe src="${currentPreviewUrl}" class="w-full h-full rounded-xl bg-slate-900 shadow-inner border border-white/15"></iframe>`;
         } else if (type.startsWith('image/')) {
-          body.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(name)}" class="max-w-full max-h-full object-contain rounded-xl shadow-lg bg-white p-2" />`;
+          body.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(name)}" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl border border-white/15 bg-slate-900 p-2" />`;
         } else {
           body.innerHTML = `
-            <div class="bg-white p-8 rounded-2xl shadow-md text-center max-w-md space-y-4">
-              <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+            <div class="bg-[#111d42] border border-indigo-400/25 p-8 rounded-2xl shadow-xl text-center max-w-md space-y-4">
+              <div class="w-16 h-16 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center mx-auto">
                 <i data-lucide="file-text" class="w-8 h-8"></i>
               </div>
               <div>
-                <h4 class="font-bold text-slate-900">${escapeHtml(name)}</h4>
-                <p class="text-xs text-slate-500 mt-1">Ukuran: ${formatBytes(size)} &bull; Tipe: ${escapeHtml(type)}</p>
+                <h4 class="font-bold text-white">${escapeHtml(name)}</h4>
+                <p class="text-xs text-slate-400 mt-1">Ukuran: ${formatBytes(size)} &bull; Tipe: ${escapeHtml(type)}</p>
               </div>
-              <p class="text-xs text-slate-600">Pratinjau langsung hanya tersedia untuk format PDF dan Gambar. Silakan unduh file untuk membukanya.</p>
-              <button onclick="downloadDataUrl('${dataUrl}', '${escapeHtml(name)}')" class="py-2.5 px-5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2">
+              <p class="text-xs text-slate-300">Pratinjau langsung hanya tersedia untuk format PDF dan Gambar. Silakan unduh file untuk membukanya.</p>
+              <button onclick="downloadDataUrl('${dataUrl}', '${escapeHtml(name)}')" class="py-2.5 px-5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-bold rounded-xl inline-flex items-center gap-2">
                 <i data-lucide="download" class="w-4 h-4"></i> Unduh Dokumen Sekarang
               </button>
             </div>
@@ -1615,12 +2039,12 @@
       } else {
         dlBtn.classList.add('hidden');
         body.innerHTML = `
-          <div class="bg-white p-8 rounded-2xl shadow-sm text-center max-w-md space-y-3">
-            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+          <div class="bg-[#111d42] border border-indigo-400/25 p-8 rounded-2xl shadow-xl text-center max-w-md space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 text-slate-300 flex items-center justify-center mx-auto">
               <i data-lucide="file-x" class="w-7 h-7"></i>
             </div>
-            <h4 class="font-bold text-slate-800">Tidak Ada File Lampiran</h4>
-            <p class="text-xs text-slate-500">Arsip surat ini dicatat tanpa unggahan file PDF/Gambar. Anda dapat menambahkan lampiran melalui tombol Edit.</p>
+            <h4 class="font-bold text-white">Tidak Ada File Lampiran</h4>
+            <p class="text-xs text-slate-400">Arsip surat ini dicatat tanpa unggahan file PDF/Gambar.</p>
           </div>
         `;
       }
@@ -1641,6 +2065,7 @@
     // 9. Backup (.JSON), Restore (.JSON), Export CSV & Standalone HTML
     // -----------------------------------------------------------------------
     function openBackupModal() {
+      updateAuthUI();
       document.getElementById('backup-modal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -1679,6 +2104,10 @@
     }
 
     async function importDatabaseJSON() {
+      if (!isAdmin) {
+        showToast('Akses ditolak. Hanya Admin yang dapat memulihkan database.', 'error');
+        return;
+      }
       const input = document.getElementById('restore-file-input');
       const file = input.files[0];
       if (!file) {
@@ -1713,6 +2142,10 @@
     }
 
     function confirmClearAllData() {
+      if (!isAdmin) {
+        showToast('Akses ditolak. Hanya Admin yang dapat menghapus database.', 'error');
+        return;
+      }
       closeBackupModal();
       openConfirmModal(
         'Kosongkan Seluruh Database?',
@@ -1721,7 +2154,6 @@
           await dbClear('letters');
           await dbClear('folders');
           localStorage.setItem('earsip_seeded_v1', 'true');
-          // Recreate 1 default folder so user can start cleanly
           await dbPut('folders', { id: 'fld-umum', name: 'Umum', color: 'blue' });
           activeFolderId = 'ALL';
           await loadAllData();
@@ -1817,9 +2249,9 @@
       const toast = document.createElement('div');
 
       const styles = {
-        success: 'bg-emerald-900 text-white border-emerald-700',
-        error:   'bg-rose-900 text-white border-rose-700',
-        info:    'bg-slate-900 text-white border-slate-700'
+        success: 'bg-emerald-950/95 text-emerald-100 border-emerald-500/40',
+        error:   'bg-rose-950/95 text-rose-100 border-rose-500/40',
+        info:    'bg-slate-900/95 text-cyan-100 border-cyan-500/40'
       };
       const icons = {
         success: 'check-circle-2',
@@ -1827,7 +2259,7 @@
         info:    'info'
       };
 
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border backdrop-blur-md text-xs sm:text-sm font-medium transition-all transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
       toast.innerHTML = `
         <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
         <span class="flex-1">${escapeHtml(message)}</span>
@@ -1898,6 +2330,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         updateNetworkStatus();
+        initAuthSession();
         await openDatabase();
         await seedInitialDataIfEmpty();
         await loadAllData();
